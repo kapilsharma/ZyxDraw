@@ -130,6 +130,110 @@ export function offsetPath(commands: PathCommand[], dx: number, dy: number): Pat
   });
 }
 
+/**
+ * The same path drawn the other way round (for `reverse=yes` on a text along a path, issue #51).
+ * Every command, either case, becomes absolute `M`, `L`, `C`, `Q` or `A` (`S` / `T` get their
+ * mirrored handle written out); each part is reversed, a closed part stays closed.
+ */
+export function reversePath(commands: PathCommand[]): PathCommand[] {
+  type Seg = { cmd: "L" | "C" | "Q" | "A"; from: [number, number]; to: [number, number]; args: number[] };
+  const parts: { start: [number, number]; segs: Seg[]; closed: boolean }[] = [];
+  let x = 0;
+  let y = 0;
+  let part: (typeof parts)[number] | null = null;
+  let lastCubic: [number, number] | null = null;
+  let lastQuad: [number, number] | null = null;
+  const add = (seg: Seg) => {
+    if (!part) {
+      part = { start: [x, y], segs: [], closed: false };
+      parts.push(part);
+    }
+    part.segs.push(seg);
+  };
+  for (const c of commands) {
+    const upper = c.cmd.toUpperCase();
+    const rel = c.cmd !== upper;
+    const n = ARG_COUNT[upper];
+    if (upper === "Z") {
+      if (part) {
+        part.closed = true;
+        [x, y] = part.start;
+        part = null;
+      }
+      lastCubic = lastQuad = null;
+      continue;
+    }
+    for (let i = 0; i + n <= c.args.length; i += n) {
+      const a = c.args.slice(i, i + n);
+      const ox = rel ? x : 0;
+      const oy = rel ? y : 0;
+      const from: [number, number] = [x, y];
+      let cubic: [number, number] | null = null;
+      let quad: [number, number] | null = null;
+      if (upper === "M" && i === 0) {
+        x = a[0] + ox;
+        y = a[1] + oy;
+        part = { start: [x, y], segs: [], closed: false };
+        parts.push(part);
+      } else if (upper === "M" || upper === "L" || upper === "H" || upper === "V" || upper === "T") {
+        if (upper === "H") x = a[0] + ox;
+        else if (upper === "V") y = a[0] + oy;
+        else {
+          x = a[0] + ox;
+          y = a[1] + oy;
+        }
+        if (upper === "T") {
+          quad = lastQuad ? [2 * from[0] - lastQuad[0], 2 * from[1] - lastQuad[1]] : from;
+          add({ cmd: "Q", from, to: [x, y], args: [quad[0], quad[1]] });
+        } else {
+          add({ cmd: "L", from, to: [x, y], args: [] });
+        }
+      } else if (upper === "C" || upper === "S") {
+        const h1: [number, number] =
+          upper === "C" ? [a[0] + ox, a[1] + oy] : lastCubic ? [2 * from[0] - lastCubic[0], 2 * from[1] - lastCubic[1]] : from;
+        const k = upper === "C" ? 2 : 0;
+        const h2: [number, number] = [a[k] + ox, a[k + 1] + oy];
+        x = a[k + 2] + ox;
+        y = a[k + 3] + oy;
+        cubic = h2;
+        add({ cmd: "C", from, to: [x, y], args: [...h1, ...h2] });
+      } else if (upper === "Q") {
+        quad = [a[0] + ox, a[1] + oy];
+        x = a[2] + ox;
+        y = a[3] + oy;
+        add({ cmd: "Q", from, to: [x, y], args: [...quad] });
+      } else if (upper === "A") {
+        x = a[5] + ox;
+        y = a[6] + oy;
+        add({ cmd: "A", from, to: [x, y], args: a.slice(0, 5) });
+      }
+      lastCubic = cubic;
+      lastQuad = quad;
+    }
+  }
+
+  const out: PathCommand[] = [];
+  for (const p of parts.reverse()) {
+    if (p.segs.length === 0) continue;
+    const end = p.segs[p.segs.length - 1].to;
+    if (p.closed) {
+      // Start where the closed part starts; the closing line, drawn backwards, comes first.
+      out.push({ cmd: "M", args: [...p.start] });
+      if (end[0] !== p.start[0] || end[1] !== p.start[1]) out.push({ cmd: "L", args: [...end] });
+    } else {
+      out.push({ cmd: "M", args: [...end] });
+    }
+    for (const s of [...p.segs].reverse()) {
+      if (s.cmd === "L") out.push({ cmd: "L", args: [...s.from] });
+      else if (s.cmd === "C") out.push({ cmd: "C", args: [s.args[2], s.args[3], s.args[0], s.args[1], ...s.from] });
+      else if (s.cmd === "Q") out.push({ cmd: "Q", args: [s.args[0], s.args[1], ...s.from] });
+      else out.push({ cmd: "A", args: [s.args[0], s.args[1], s.args[2], s.args[3], s.args[4] ? 0 : 1, ...s.from] });
+    }
+    if (p.closed) out.push({ cmd: "Z", args: [] });
+  }
+  return out;
+}
+
 export function formatPath(commands: PathCommand[], fmt: (n: number) => string): string {
   return commands.map((c) => (c.args.length ? `${c.cmd} ${c.args.map(fmt).join(" ")}` : c.cmd)).join(" ");
 }

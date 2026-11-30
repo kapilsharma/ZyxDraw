@@ -40,7 +40,7 @@ function decode(s: string): string {
   return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 }
 
-/** Renames ids (and url(#id) references) to m1, m2, ... in order of appearance. */
+/** Renames ids (and `url(#id)` / `href="#id"` references) to m1, m2, ... in order of appearance. */
 function normalizeIds(root: XNode): void {
   const ids = new Map<string, string>();
   const collect = (n: XNode) => {
@@ -51,6 +51,7 @@ function normalizeIds(root: XNode): void {
   const apply = (n: XNode) => {
     for (const [k, v] of Object.entries(n.attrs)) {
       if (k === "id") n.attrs[k] = ids.get(v) ?? v;
+      else if (k === "href" && v.startsWith("#")) n.attrs[k] = `#${ids.get(v.slice(1)) ?? v.slice(1)}`;
       else n.attrs[k] = v.replace(/url\(#([^)]+)\)/g, (_, id: string) => `url(#${ids.get(id) ?? id})`);
     }
     n.children.forEach(apply);

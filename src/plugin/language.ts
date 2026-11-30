@@ -16,7 +16,7 @@ const IMPORTED = `${NAME}(?:\\s+as\\s+${NAME})?`;
 // ---- autocomplete ---------------------------------------------------------------------------
 
 const COLORS = ["none", "black", "white", "gray", "red", "orange", "gold", "yellow", "green", "teal", "steelblue", "blue", "navy", "purple", "crimson", "lightgray", "lightblue", "lightgreen", "lightyellow"];
-const REF_ATTRS = new Set(["from", "to", "right-of", "left-of", "above", "below"]);
+const REF_ATTRS = new Set(["from", "to", "right-of", "left-of", "above", "below", "along"]);
 
 /** Names found in the document, for suggestions. */
 function namesIn(doc: string) {

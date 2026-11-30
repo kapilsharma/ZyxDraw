@@ -1,6 +1,6 @@
 import { PASSTHROUGH } from "../builtins/catalog";
-import { formatPath, formatPoints, offsetPath, pathBounds, pointsBounds, roundedPointsPath } from "../geometry";
-import type { Placed, Scene } from "../layout/layout";
+import { formatPath, formatPoints, offsetPath, pathBounds, pointsBounds, reversePath, roundedPointsPath } from "../geometry";
+import type { Box, Placed, Scene } from "../layout/layout";
 import type { Shape } from "../resolve/resolve";
 import { shapeTransform, transformAbout } from "../transform";
 
@@ -19,6 +19,9 @@ class Renderer {
   private readonly markers = new Map<string, string>();
   private readonly clipDefs: string[] = [];
   private clipCount = 0;
+  /** Copies of the paths texts follow (issue #51). */
+  private readonly alongDefs: string[] = [];
+  private alongCount = 0;
 
   constructor(
     private readonly scene: Scene,
@@ -35,11 +38,12 @@ class Renderer {
 
     const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(width)}" height="${fmt(height)}" viewBox="${fmt(x)} ${fmt(y)} ${fmt(width)} ${fmt(height)}">`];
     const gradients = this.gradientDefs();
-    if (this.markers.size > 0 || this.clipDefs.length > 0 || gradients.length > 0) {
+    if (this.markers.size > 0 || this.clipDefs.length > 0 || gradients.length > 0 || this.alongDefs.length > 0) {
       out.push("  <defs>");
       out.push(...gradients);
       for (const m of this.markers.values()) out.push(m);
       out.push(...this.clipDefs);
+      out.push(...this.alongDefs);
       out.push("  </defs>");
     }
     out.push(...body, "</svg>");
@@ -76,7 +80,10 @@ class Renderer {
     const ty = ownTransform ? 0 : box.y;
     const inner: string[] = [];
     const r = new Renderer(sub, {});
+    r.alongCount = this.alongCount;
     for (const c of sub.roots) r.shape(c, inner, "      ");
+    this.alongCount = r.alongCount;
+    this.alongDefs.push(...r.alongDefs);
     this.clipDefs.push(
       `    <clipPath id="${esc(id)}" clipPathUnits="userSpaceOnUse" transform="translate(${fmt(tx)},${fmt(ty)})">`,
       ...inner,
@@ -166,7 +173,59 @@ class Renderer {
     out.push(`${indent}<${tag}${attrText(a)} />`);
   }
 
+  /**
+   * A text along a path (issue #51): `<text><textPath href="#id">`. The path is copied into the
+   * defs, in the text's coordinates, so it works when the path is hidden or in another group.
+   * Without `dominant-baseline`, the text sits on the path.
+   */
+  private textAlong(s: Shape, path: Shape, box: Box, transform: [string, string][], out: string[], indent: string): void {
+    const pathPlaced = this.scene.placed.get(path.id);
+    if (!pathPlaced || !path.pathData) return;
+    const from = this.origin(path);
+    const to = this.origin(s);
+    const shiftX = from.x - to.x;
+    const shiftY = from.y - to.y;
+    const pb = pathPlaced.box;
+    const b = pathBounds(path.pathData);
+    const moved = offsetPath(path.pathData, pb.x - b.minX + shiftX, pb.y - b.minY + shiftY);
+    const def: [string, string][] = [
+      ["id", `along-${path.name ?? "path"}-${++this.alongCount}`],
+      // `reverse=yes`: the copy is drawn the other way round (SVG 2's `side` is not in every browser).
+      ["d", formatPath(this.str(s, "reverse") === "yes" ? reversePath(moved) : moved, fmt)],
+    ];
+    // The path's own rotate / scale turns the text with it.
+    const t = shapeTransform(path);
+    if (t) def.push(["transform", transformAbout(t, pb.x + shiftX + pb.w / 2, pb.y + shiftY + pb.h / 2, fmt)]);
+    this.alongDefs.push(`    <path${attrText(def)} />`);
+
+    const a: [string, string][] = [...transform, ...this.presentation(s), ...this.clipAttr(s, box, false), ...this.meta(s)];
+    const start = s.attrs.get("start");
+    const offset: [string, string][] =
+      start && start.value.t === "len" ? [["startOffset", start.value.len.pct ? `${fmt(start.value.len.v)}%` : fmt(start.value.len.v)]] : [];
+    const text = esc((s.text ?? "").replace(/\n/g, " "));
+    out.push(`${indent}<text${attrText(a)}><textPath${attrText([["href", `#${def[0][1]}`], ...offset])}>${text}</textPath></text>`);
+  }
+
+  /** Corner of a shape's parent in frame coordinates (groups translate their children). */
+  private origin(s: Shape): { x: number; y: number } {
+    let x = 0;
+    let y = 0;
+    for (let p = s.parent; p; p = p.parent) {
+      const box = this.scene.placed.get(p.id)?.box;
+      if (box) {
+        x += box.x;
+        y += box.y;
+      }
+    }
+    return { x, y };
+  }
+
   private text(s: Shape, boxX: number, y: number, w: number, transform: [string, string][], out: string[], indent: string): void {
+    const along = this.scene.placed.get(s.id)?.along;
+    if (along) {
+      this.textAlong(s, along, this.scene.placed.get(s.id)!.box, transform, out, indent);
+      return;
+    }
     const anchor = this.str(s, "text-anchor");
     const k = anchor === "middle" ? 0.5 : anchor === "end" ? 1 : 0;
     const x = boxX + k * w;

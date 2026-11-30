@@ -83,6 +83,22 @@ In the drawing area, right-click a path and choose **Write as steps** to turn it
 
 The points of a path written as steps can be dragged in the drawing area: only the step's own numbers change. Adding and deleting points, bending a side, making a point smooth or a corner, and drawing on from an end work on paths written with `d` for now: use **Write as d** first.
 
+## Text along a path
+
+A text can follow a path, for a label on a curved line or around a shape:
+
+```text
+curve is path(d="M 0 80 C 60 0 140 0 200 80", fill=none, stroke=gray, x=20, y=20)
+label is text("Along the curve", along=curve, start=50%, align=middle)
+```
+
+- `along=` names the path. The text sits on it and runs in the path's direction. If it comes out upside down, add `reverse=yes` to run it the other way, on the other side of the path.
+- `font-size` sets its size, as for any text. On a tight curve, a smaller size keeps the letters apart.
+- `start=` is where the text begins on the path, in pixels or `%` of the path's length. With `align=middle`, `start=50%` centers it.
+- The path can be hidden with `display=none` when only the text should show, and it can be in another group.
+- The text is one line. It takes the path's place, so it has no `x` / `y`, and it is not dragged on its own: move the path, or change `start`.
+- It exports to plain SVG `<textPath>`.
+
 ## Position and size
 
 Example code
