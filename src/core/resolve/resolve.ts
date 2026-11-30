@@ -1125,6 +1125,31 @@ function resolveClip(def: ClipDef, usingCtx: Ctx, usedAt: SourceRange): Shape[] 
   return shapes;
 }
 
+/**
+ * Text along a path (issue #51): the path places the text, so position attributes have no effect,
+ * and `start` means nothing without `along`. A text on a path is one line.
+ */
+function checkAlong(shape: Shape, diags: Diagnostics): void {
+  const along = shape.attrs.get("along");
+  if (!along) {
+    const start = shape.attrs.get("start");
+    if (start) diags.error(Code.ConflictingAttributes, `\`${start.written}\` is where the text starts on its path: give \`along=\` a path too`, start.range);
+    const reverse = shape.attrs.get("reverse");
+    if (reverse) diags.error(Code.ConflictingAttributes, "`reverse` turns the text round on its path: give `along=` a path too", reverse.range);
+    return;
+  }
+  for (const k of ["x", "y", "right", "bottom", "right-of", "left-of", "above", "below"]) {
+    const a = shape.attrs.get(k);
+    if (!a) continue;
+    diags.error(Code.ConflictingAttributes, `\`${a.written}\` has no effect: the text follows its path (\`along=\`). Move the path, or use \`start=\``, a.range);
+    shape.attrs.delete(k);
+  }
+  if (shape.text?.includes("\n")) {
+    diags.error(Code.InvalidValue, "A text along a path is one line: remove `\\n`", along.range);
+    shape.text = shape.text.replace(/\n/g, " ");
+  }
+}
+
 /** Type-specific checks. Returns false when the shape cannot be drawn at all. */
 function checkShape(shape: Shape, stmt: Statement, own: Map<string, RAttr>, diags: Diagnostics): boolean {
   const { type, attrs } = shape;
@@ -1154,6 +1179,7 @@ function checkShape(shape: Shape, stmt: Statement, own: Map<string, RAttr>, diag
         diags.error(Code.MissingRequired, "Text is missing: write it first, in quotes: `text(\"Hello\")`", stmt.range);
         return false;
       }
+      checkAlong(shape, diags);
       return true;
 
     case "polyline":

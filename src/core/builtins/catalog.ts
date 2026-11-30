@@ -160,8 +160,14 @@ export const SHAPES: Record<ShapeType, ShapeSpec> = {
       ...position,
       ...font,
       "text-anchor": { kind: "enum", values: ["start", "middle", "end"] },
+      /** Name of a path the text follows (SVG `textPath`, issue #51). The text then takes the path's box. */
+      along: { kind: "ref" },
+      /** Where the text starts on its path: pixels or `%` of the path's length (SVG `startOffset`). */
+      start: { kind: "lenX" },
+      /** `yes`: the text runs along the path the other way round, so it sits on the other side. */
+      reverse: { kind: "enum", values: ["no", "yes"] },
     },
-    aliases: { ...positionAliases, align: "text-anchor" },
+    aliases: { ...positionAliases, align: "text-anchor", "start-offset": "start" },
     positional: "text",
     boxed: true,
   },

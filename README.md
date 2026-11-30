@@ -84,6 +84,7 @@ Paste the answer into a `.zyxd` file and the drawing appears. Then drag shapes i
 | [Attributes, Layers and Help](docs/editing.md#getting-started) | The **Attributes** of the selected shape in the bottom panel, and the **Layers** and **Help** tabs in the right panel. **Help** explains the tool in use |
 | [Custom shapes and libraries](docs/language.md#custom-shapes-and-libraries) | Shapes with parameters, kept in `.zyxdl` library files and shared by many drawings. [Ready-made libraries](library/README.md) included |
 | [Gradients](docs/language.md#gradients) and [clipping](docs/language.md#clipping) | Smooth color blends and cut-out shapes, written as plain SVG |
+| [Text along a path](docs/language.md#text-along-a-path) | A label that follows a curved line: `text("Along the curve", along=curve)` |
 | [Infinite canvas](docs/language.md#position-and-size) | `canvas(infinite)` for drawings that keep growing |
 | In your notes | A ```` ```zyxd ```` code block, or an embed `![[diagram.zyxd]]`, shows the drawing inside a note |
 | [Export](docs/editing.md#export) | SVG, PNG, or an Obsidian canvas. Or copy as SVG or PNG |

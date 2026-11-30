@@ -117,6 +117,10 @@ export function moveShape(target: EditTarget, path: string, x: number, y: number
   const g = shape && geometry(target.scene, shape);
   if (!shape || !g || !canEdit(shape, result)) return result;
 
+  if (shape.type === "text" && shape.attrs.has("along")) {
+    result.notices.push("A text along a path moves with its path: move the path, or change `start=`");
+    return result;
+  }
   const se = new StatementEditor(target.source, shape.source, shape.spec.aliases);
   if (shape.type === "line") {
     moveLine(se, shape, g, x - g.box.x, y - g.box.y, result);

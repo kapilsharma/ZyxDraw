@@ -38,6 +38,8 @@ export interface Placed {
   box: Box;
   /** For lines: end points in the parent's coordinates. */
   line?: { x1: number; y1: number; x2: number; y2: number };
+  /** For a text with `along=` (issue #51): the path it follows. */
+  along?: Shape;
 }
 
 export interface Scene {
@@ -79,6 +81,8 @@ class Engine {
   private readonly memo = new Map<string, number>();
   private readonly methods = new Map<string, Method>();
   private readonly textSize = new Map<number, { width: number; height: number }>();
+  /** The path of each text with `along=`, or null when it has none or the name is wrong. */
+  private readonly along = new Map<number, Shape | null>();
   private readonly stack: { key: string; shape: Shape }[] = [];
   private steps = 0;
   private limitHit = false;
@@ -94,7 +98,10 @@ class Engine {
     const lines: Shape[] = [];
     const visit = (s: Shape) => {
       if (s.spec.boxed) {
-        placed.set(s.id, { box: { x: this.pos(s, 0), y: this.pos(s, 1), w: this.size(s, 0), h: this.size(s, 1) } });
+        const p: Placed = { box: { x: this.pos(s, 0), y: this.pos(s, 1), w: this.size(s, 0), h: this.size(s, 1) } };
+        const path = this.alongPath(s);
+        if (path) p.along = path;
+        placed.set(s.id, p);
       } else {
         lines.push(s);
       }
@@ -220,6 +227,8 @@ class Engine {
   }
 
   private computeSize(s: Shape, axis: Axis): number {
+    const path = this.alongPath(s);
+    if (path) return this.size(path, axis);
     const m = this.method(s, axis);
     if (m.k === "stretch") {
       const base = this.parentSize(s, axis, m.range, "Stretch");
@@ -334,6 +343,8 @@ class Engine {
   }
 
   private computePos(s: Shape, axis: Axis): number {
+    const path = this.alongPath(s);
+    if (path) return this.absPos(path, axis) - (s.parent ? this.absPos(s.parent, axis) : 0);
     const m = this.method(s, axis);
     switch (m.k) {
       case "default":
@@ -380,12 +391,30 @@ class Engine {
     return value;
   }
 
+  /** The path a text follows (`along=`, issue #51), or null. A name that is not a path is reported once. */
+  private alongPath(s: Shape): Shape | null {
+    if (s.type !== "text") return null;
+    const a = s.attrs.get("along");
+    if (!a || a.value.t !== "ref") return null;
+    const known = this.along.get(s.id);
+    if (known !== undefined) return known;
+    this.along.set(s.id, null);
+    const found = this.lookup(s, a.value.path, a.range, true);
+    if (found && found.type !== "path") {
+      this.diags.error(Code.InvalidValue, `\`along\` needs a path: \`${found.path}\` is a ${found.instanceOf ?? found.type}`, a.range);
+    } else if (found?.pathData) {
+      // A path without points has its own problem, already reported.
+      this.along.set(s.id, found);
+    }
+    return this.along.get(s.id) ?? null;
+  }
+
   /**
    * Finds a shape by name: siblings first, then outer scopes. `a.b` walks into groups.
    * Inside a custom shape's body, the search stops at the instance (the body cannot see out).
    * Inner parts of an imported custom shape are private.
    */
-  private lookup(from: Shape, path: string, range: SourceRange): Shape | null {
+  private lookup(from: Shape, path: string, range: SourceRange, allowLine = false): Shape | null {
     const [head, ...rest] = path.split(".");
     let scope: Shape | null = from.parent;
     let found: Shape | undefined;
@@ -407,7 +436,7 @@ class Engine {
       this.diags.error(Code.UnknownShape, `Unknown shape \`${path}\``, range);
       return null;
     }
-    if (found.type === "line") {
+    if (found.type === "line" && !allowLine) {
       this.diags.error(Code.AnchorToLine, `Cannot anchor to a line (\`${path}\`)`, range);
       return null;
     }
