@@ -73,6 +73,8 @@ If your assistant can't open web links, paste the guide's text in instead.
 
 Paste the answer into a `.zyxd` file and the drawing appears. Then drag shapes into place, or ask for changes ("make the database green", "put the API below the web app"). If something is wrong, the problems are listed under the drawing with their line. Copy them back to the assistant to fix.
 
+An AI agent that can run commands can check its own drawing before it answers: `npx @zoeynyxx/zyxdraw check drawing.zyxd` lists every problem with its line and column, and `render` writes the SVG. See the [Zyxd package](https://github.com/ZoeyNyxx/ZyxDraw).
+
 ## Features
 
 | Feature | What it gives you |
@@ -113,6 +115,8 @@ ZyxDraw works offline and sends nothing anywhere. It uses the clipboard only whe
 ## Contributing
 
 Ideas and bug reports are welcome as [GitHub issues](https://github.com/kapilsharma/ZyxDraw/issues). ZyxDraw is actively developed, and a feature that keeps plain SVG output goes to the front of the queue. To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The Zyxd language itself is the npm package [`@zoeynyxx/zyxdraw`](https://github.com/ZoeyNyxx/ZyxDraw), so you can use it outside Obsidian too: in a web page, a script or an app. This version of the plugin includes `@zoeynyxx/zyxdraw` 0.1.0.
 
 ## About the name
 

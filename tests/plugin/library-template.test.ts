@@ -1,6 +1,6 @@
 // The text of a new library (issue #22) must be a working library.
 import { describe, expect, it } from "vitest";
-import { compile } from "../../src/core";
+import { compile } from "@zoeynyxx/zyxdraw";
 import { libraryTemplate } from "../../src/plugin/library-template";
 
 describe("new library template", () => {

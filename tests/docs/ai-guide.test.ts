@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { compile } from "../../src/core";
+import { compile } from "@zoeynyxx/zyxdraw";
 
 const GUIDE = resolve("docs/zyxd-for-ai.md");
 const LIB_ROOT = resolve("library");

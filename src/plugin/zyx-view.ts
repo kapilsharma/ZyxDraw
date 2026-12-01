@@ -5,6 +5,14 @@ import { defaultKeymap, history, historyKeymap, indentWithTab, redo, toggleComme
 import { linter, lintGutter, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
 import {
   Diagnostics,
+  importCandidates,
+  parse,
+  type CompileResult,
+  type Scene,
+  type SourceRange,
+  type TextMeasurer,
+} from "@zoeynyxx/zyxdraw";
+import {
   applyEdits,
   brokenReferences,
   deleteShape,
@@ -14,21 +22,15 @@ import {
   newLayer,
   editableShape,
   pointSourceRange,
-  importCandidates,
   layers,
   galleryLayers,
-  parse,
   toggleHidden,
   stepsAt,
   nameDefinition,
-  type CompileResult,
   type PathStep,
   type DefinitionLink,
   type EditResult,
-  type Scene,
-  type SourceRange,
-  type TextMeasurer,
-} from "../core";
+} from "@zoeynyxx/zyxdraw/edit";
 import { definitionAtCursor, definitionLinks } from "./navigate";
 import { DrawingEditor } from "./drawing";
 import { layerToggles, layerTracking, setLayers } from "./layers";

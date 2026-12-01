@@ -8,7 +8,7 @@
  */
 import { RangeSetBuilder, type Extension } from "@codemirror/state";
 import { Decoration, ViewPlugin, type DecorationSet, type EditorView, type ViewUpdate } from "@codemirror/view";
-import { SHAPES, STEP_NAMES } from "../core";
+import { SHAPES, STEP_NAMES } from "@zoeynyxx/zyxdraw";
 
 export type TokenClass = "keyword" | "type" | "def" | "property" | "string" | "number" | "atom" | "comment" | "operator" | "variable";
 

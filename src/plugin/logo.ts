@@ -1,7 +1,7 @@
 // The ZyxDraw logo (the Zoey Nyxx Z and N), written in ZyxDraw itself.
 // Same drawing as Docs/Examples/04_zoey_nyxx_logo.zyxd: change both together.
 // No Obsidian imports, so tests can check it.
-import { compile } from "../core";
+import { compile } from "@zoeynyxx/zyxdraw";
 
 export const LOGO_ICON = "zyxdraw-logo";
 

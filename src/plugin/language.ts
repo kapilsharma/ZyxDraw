@@ -1,7 +1,7 @@
 /** Syntax colors and autocomplete for the ZyxDraw editor (CodeMirror 6, provided by Obsidian). */
 import { autocompletion, type Completion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
 import { EditorState, type Extension } from "@codemirror/state";
-import { GRADIENT, SHAPES, STEP_NAMES, STOP, isShapeType, stepSpec, type AttrSpec } from "../core";
+import { GRADIENT, SHAPES, STEP_NAMES, STOP, isShapeType, stepSpec, type AttrSpec } from "@zoeynyxx/zyxdraw";
 import { zyxHighlighting } from "./highlight";
 
 const BUILTINS = Object.keys(SHAPES);
