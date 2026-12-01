@@ -6,7 +6,8 @@
 import { RangeSetBuilder, StateEffect, StateField, type EditorState, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, GutterMarker, gutter, type DecorationSet } from "@codemirror/view";
 import { setIcon } from "obsidian";
-import type { Layer, SourceRange } from "../core";
+import type { SourceRange } from "@zoeynyxx/zyxdraw";
+import type { Layer } from "@zoeynyxx/zyxdraw/edit";
 
 /** The layers of the text just compiled. */
 export const setLayers = StateEffect.define<Layer[]>();

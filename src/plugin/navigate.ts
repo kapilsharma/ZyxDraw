@@ -4,7 +4,8 @@
  */
 import { StateEffect, StateField, type Extension, type Text } from "@codemirror/state";
 import { Decoration, EditorView, type DecorationSet } from "@codemirror/view";
-import { Diagnostics, definitionAt, parse, type DefinitionLink, type SourceRange, type SyntaxTree } from "../core";
+import { Diagnostics, parse, type SourceRange, type SyntaxTree } from "@zoeynyxx/zyxdraw";
+import { definitionAt, type DefinitionLink } from "@zoeynyxx/zyxdraw/edit";
 
 const setLink = StateEffect.define<SourceRange | null>();
 const linkMark = Decoration.mark({ class: "zyxdraw-link" });

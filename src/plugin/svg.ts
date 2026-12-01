@@ -1,4 +1,4 @@
-import type { Diagnostic } from "../core";
+import type { Diagnostic } from "@zoeynyxx/zyxdraw";
 
 /** Replaces the content of `container` with the given SVG string, without using innerHTML. */
 export function mountSvg(container: HTMLElement, svg: string): void {

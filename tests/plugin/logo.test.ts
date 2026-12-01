@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compile } from "../../src/core";
+import { compile } from "@zoeynyxx/zyxdraw";
 import { readFileSync } from "node:fs";
 import { LOGO_SOURCE, logoIconContent, logoSvg } from "../../src/plugin/logo";
 

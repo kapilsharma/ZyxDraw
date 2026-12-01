@@ -5,6 +5,7 @@
  */
 import { Notice, setIcon } from "obsidian";
 import type { PanelView } from "./panels";
+import { type CompileResult } from "@zoeynyxx/zyxdraw";
 import {
   SECTION_ORDER,
   allShapes,
@@ -13,12 +14,11 @@ import {
   setPathNumber,
   setProperty,
   stepsOf,
-  type CompileResult,
   type EditResult,
   type PropertyField,
   type PropertySection,
   type PropertySheet,
-} from "../core";
+} from "@zoeynyxx/zyxdraw/edit";
 
 export interface AttributesHost {
   current(): { source: string; result: CompileResult } | null;
