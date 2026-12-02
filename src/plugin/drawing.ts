@@ -67,7 +67,7 @@ import {
 } from "@zoeynyxx/zyxd/edit";
 import { colorToHex, hasSyntaxErrors } from "./attributes";
 import type { Guide } from "./settings";
-import { uniqueIds } from "./svg";
+import { uniqueIds } from "@zoeynyxx/zyxd/editor";
 import { TOOL_HELP, forPlatform, type Tool } from "./tool-help";
 
 export interface DrawingHost {

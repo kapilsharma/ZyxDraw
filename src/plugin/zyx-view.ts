@@ -42,11 +42,9 @@ import { ConfirmModal } from "./confirm";
 import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { compileInVault } from "./host";
-import { zyxLanguageSupport } from "./language";
-import { createCanvasMeasurer } from "./measure";
+import { createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
-import { renderDiagnostics } from "./svg";
 
 export const VIEW_TYPE_ZYX = "zyxdraw-view";
 

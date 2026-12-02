@@ -8,8 +8,7 @@
 import { MarkdownRenderChild, TFile } from "obsidian";
 import { compileInVault } from "./host";
 import type ZyxDrawPlugin from "./main";
-import { createCanvasMeasurer } from "./measure";
-import { mountSvg, renderDiagnostics } from "./svg";
+import { createCanvasMeasurer, mountSvg, renderDiagnostics } from "@zoeynyxx/zyxd/editor";
 
 const MAX_RERENDERS = 3;
 

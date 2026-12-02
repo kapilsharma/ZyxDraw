@@ -27,7 +27,7 @@ path1_copy_as_step is path(fill=none, stroke=sky2, x=-24%, y=-38.7%):
 
 text_around_path1_copy is text("Around", along=path1_copy_as_step, start=50%, align=middle, font-size=6, reverse=yes)
 
-ell is ellipse(cx=82, cy=41, rx=8, ry=12, fill=sky, rotate=45)
+ell is ellipse(cx=77, cy=42, rx=8, ry=12, fill=sky, rotate=45)
 
 hatch is pattern(color=gray)
 paper is pattern(type=grid, color=#9db7e0, gap=10, background=#f4f8fe)
