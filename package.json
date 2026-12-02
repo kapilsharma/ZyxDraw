@@ -31,6 +31,6 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@zoeynyxx/zyxd": "0.3.0"
+    "@zoeynyxx/zyxd": "0.3.1"
   }
 }

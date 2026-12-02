@@ -34,14 +34,11 @@ import {
 import { definitionAtCursor, definitionLinks } from "./navigate";
 import { layerToggles, layerTracking, setLayers } from "./layers";
 import { LOGO_ICON } from "./logo";
-import { AttributesForm } from "./attributes";
-import { LayersView } from "./layer-panel";
-import { HelpView } from "./help-panel";
 import { ConfirmModal } from "./confirm";
 import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { compileInVault } from "./host";
-import { DrawingEditor, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
 import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
@@ -175,7 +172,7 @@ export class ZyxView extends TextFileView {
       revealInSource: (path) => this.revealInSource(path),
       select: (path) => this.drawing?.select(path),
       highlightStep: (path, step) => this.drawing?.highlightStep(path, step),
-    });
+    }, obsidianUi);
     this.problemsEl = center.createDiv({ cls: "zyxdraw-problems" });
     this.rightPanel = this.contentEl.createDiv({ cls: "zyxdraw-right-panel" });
     this.addRightTabs(this.rightPanel);
@@ -192,8 +189,8 @@ export class ZyxView extends TextFileView {
       newLayer: () => this.editNow((t) => newLayer(t), (edit) => (this.activeLayer = edit.select ?? null)),
       delete: (path) => this.editChecked((t) => deleteShape(t, path), "Delete", "Delete anyway"),
       move: (path, place) => this.editChecked((t) => moveShapeTo(t, path, place), "Move", "Move anyway"),
-    });
-    this.helpView = new HelpView(this.rightPanel);
+    }, obsidianUi);
+    this.helpView = new HelpView(this.rightPanel, obsidianUi);
     this.addDrawingHotkeys();
     this.addSplitters(leftPanel, center);
     const refit = debounce(() => {

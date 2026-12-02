@@ -1,0 +1,452 @@
+/* ZyxDraw's own CSS: the view, panels, splitters, text editor, notes and libraries. Editor colors
+   follow the Obsidian theme; the drawing keeps the colors in the file. The build puts the editor's
+   CSS from the package (drawing area, Attributes, Layers, Help) before this into styles.css (#66). */
+
+/* ---- view header: mode switch (text / split / drawing) ---- */
+.zyxdraw-mode-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px;
+  margin-right: var(--size-2-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.zyxdraw-mode-group .zyxdraw-mode-button {
+  margin: 0;
+}
+
+.zyxdraw-mode-group .zyxdraw-mode-button.is-active {
+  color: var(--text-on-accent);
+  background-color: var(--interactive-accent);
+}
+
+.zyxdraw-mode-group .zyxdraw-mode-button.is-active:hover {
+  background-color: var(--interactive-accent-hover);
+}
+
+/* Layers and Attributes buttons, left of the mode group: highlighted while their panel is shown. */
+.zyxdraw-attributes-button {
+  margin-right: var(--size-2-2);
+}
+
+.zyxdraw-layers-button.is-active,
+.zyxdraw-attributes-button.is-active {
+  color: var(--text-on-accent);
+  background-color: var(--interactive-accent);
+}
+
+.zyxdraw-layers-button.is-active:hover,
+.zyxdraw-attributes-button.is-active:hover {
+  background-color: var(--interactive-accent-hover);
+}
+
+/* ---- view layout and modes ----
+ * Panels (issue #8): left panel (text) | center column = drawing area over the bottom panel
+ * (Attributes) | right panel (tabs: Layers, issue #11; Help, issue #42). */
+/* More specific than Obsidian's padding on a view's content. */
+.workspace-leaf-content .view-content.zyxdraw-view {
+  padding: 0;
+}
+
+.zyxdraw-view {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.zyxdraw-left-panel,
+.zyxdraw-center {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+
+.zyxdraw-view.mode-source .zyxdraw-center,
+.zyxdraw-view.mode-drawing .zyxdraw-left-panel {
+  display: none;
+}
+
+.zyxdraw-left-panel {
+  overflow: auto;
+}
+
+/* The left panel width is set from the drag handle (--zyxdraw-left-panel-width); alone, it fills the view. */
+.zyxdraw-view .zyxdraw-left-panel {
+  flex: 0 0 var(--zyxdraw-left-panel-width, 50%);
+}
+
+.zyxdraw-view.mode-source .zyxdraw-left-panel {
+  flex: 1 1 0;
+}
+
+/* Right panel: width set from its drag handle (--zyxdraw-right-panel-width). */
+.zyxdraw-right-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--zyxdraw-right-panel-width, 20%);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.zyxdraw-right-panel.is-hidden {
+  display: none;
+}
+
+/* Right panel tabs (issue #42): one view shown at a time. */
+.zyxdraw-right-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.zyxdraw-right-tab {
+  padding: var(--size-2-1) var(--size-4-2);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+
+.zyxdraw-right-tab:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-right-tab.is-active {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+  border-bottom-color: var(--interactive-accent);
+}
+
+.zyxdraw-layers.is-hidden,
+.zyxdraw-help.is-hidden {
+  display: none;
+}
+
+/* Wrapping long lines (command "Toggle text wrapping"), enforced here as well in case a theme
+   or Obsidian's own editor styles keep `white-space: pre`. Specific enough to win without
+   `!important`. */
+.zyxdraw-view.is-wrapping .zyxdraw-left-panel .cm-editor .cm-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: auto;
+  flex-shrink: 1;
+}
+
+.zyxdraw-view:not(.is-wrapping) .zyxdraw-left-panel .cm-editor .cm-content {
+  white-space: pre;
+}
+
+/* ---- drag handles between panes ---- */
+.zyxdraw-splitter {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  background: var(--background-modifier-border);
+  transition: background-color 0.1s;
+}
+
+.zyxdraw-splitter.is-vertical {
+  width: 1px;
+  cursor: col-resize;
+}
+
+.zyxdraw-splitter.is-horizontal {
+  height: 1px;
+  cursor: row-resize;
+}
+
+/* A wider invisible grab area around the 1px line. */
+.zyxdraw-splitter::after {
+  content: "";
+  position: absolute;
+}
+
+.zyxdraw-splitter.is-vertical::after {
+  inset: 0 -4px;
+}
+
+.zyxdraw-splitter.is-horizontal::after {
+  inset: -4px 0;
+}
+
+.zyxdraw-splitter:hover,
+.zyxdraw-splitter.is-dragging {
+  background: var(--interactive-accent);
+}
+
+.zyxdraw-splitter:hover,
+.zyxdraw-splitter.is-dragging {
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.zyxdraw-splitter.is-hidden,
+.zyxdraw-view:not(.mode-split) .zyxdraw-splitter.is-vertical:not(.is-right) {
+  display: none;
+}
+
+/* While dragging: keep the resize cursor, and no text selection anywhere. The splitter holds
+   the pointer capture, so the pointer stays over it and its own cursor shows; these rules cover
+   the rest of the window. */
+body.zyxdraw-resizing-x,
+body.zyxdraw-resizing-x * {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.zyxdraw-resizing-y,
+body.zyxdraw-resizing-y * {
+  cursor: row-resize;
+  user-select: none;
+}
+
+.zyxdraw-left-panel .cm-editor {
+  height: 100%;
+  font-family: var(--font-monospace);
+  font-size: var(--font-text-size);
+  color: var(--text-normal);
+  background: var(--background-primary);
+}
+
+.zyxdraw-left-panel .cm-editor.cm-focused {
+  outline: none;
+}
+
+/* Cursor and selection in theme colors (CodeMirror's defaults are black, invisible on dark themes). */
+.zyxdraw-left-panel .cm-content {
+  caret-color: var(--caret-color, var(--text-normal));
+}
+
+.zyxdraw-left-panel .cm-cursor,
+.zyxdraw-left-panel .cm-dropCursor {
+  border-left: 2px solid var(--caret-color, var(--text-normal));
+}
+
+.zyxdraw-left-panel .cm-editor.cm-focused .cm-cursorLayer {
+  visibility: visible;
+}
+
+/*
+ * Selection in the theme color. CodeMirror's base theme colors the focused selection with
+ * `.cm-focused > .cm-scroller > .cm-selectionLayer ...` (a near-white lavender); these selectors
+ * are more specific. The native selection is hidden by CodeMirror (drawSelection).
+ */
+.zyxdraw-view .zyxdraw-left-panel .cm-editor .cm-selectionLayer .cm-selectionBackground,
+.zyxdraw-view .zyxdraw-left-panel .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--text-selection, rgba(127, 127, 255, 0.3));
+}
+
+/*
+ * Syntax colors (the .zyxd editor and ```zyxd blocks in notes): the theme's code colors, with
+ * fallbacks. Each token class sets `--zyxdraw-tok`; the rules below apply it. They are specific
+ * (several classes) because themes style code-block text in notes with strong rules. The `*`
+ * selectors cover text that Obsidian wraps in its own span inside ours; the variable is
+ * inherited by those spans.
+ */
+.zyxdraw-tok-keyword { --zyxdraw-tok: var(--code-keyword, #c678dd); }
+.zyxdraw-tok-type { --zyxdraw-tok: var(--code-tag, #e5c07b); }
+.zyxdraw-tok-def { --zyxdraw-tok: var(--code-function, #61afef); }
+.zyxdraw-tok-property { --zyxdraw-tok: var(--code-property, #56b6c2); }
+.zyxdraw-tok-string { --zyxdraw-tok: var(--code-string, #98c379); }
+.zyxdraw-tok-number,
+.zyxdraw-tok-atom { --zyxdraw-tok: var(--code-value, #d19a66); }
+.zyxdraw-tok-comment { --zyxdraw-tok: var(--code-comment, #7f848e); font-style: italic; }
+.zyxdraw-tok-operator { --zyxdraw-tok: var(--code-operator, #abb2bf); }
+.zyxdraw-tok-variable { --zyxdraw-tok: var(--code-normal, var(--text-normal)); }
+
+.zyxdraw-view .zyxdraw-left-panel .cm-content .cm-line [class*="zyxdraw-tok-"],
+.zyxdraw-view .zyxdraw-left-panel .cm-content .cm-line [class*="zyxdraw-tok-"] *,
+.markdown-source-view.mod-cm6 .cm-content .cm-line [class*="zyxdraw-tok-"],
+.markdown-source-view.mod-cm6 .cm-content .cm-line [class*="zyxdraw-tok-"] * {
+  color: var(--zyxdraw-tok);
+}
+
+/* Ctrl/Cmd held over a name: it is a link to its definition. */
+.zyxdraw-view .zyxdraw-left-panel .cm-content .zyxdraw-link,
+.zyxdraw-view .zyxdraw-left-panel .cm-content .zyxdraw-link * {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.zyxdraw-left-panel .cm-gutters {
+  background: var(--background-secondary);
+  color: var(--text-faint);
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+/* ---- layer toggles: an eye next to each shape's line number (display=none) ---- */
+.zyxdraw-left-panel .zyxdraw-layer-gutter .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zyxdraw-left-panel .zyxdraw-eye {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 100%;
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+.zyxdraw-left-panel .zyxdraw-eye svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyxdraw-left-panel .zyxdraw-eye:hover {
+  color: var(--text-normal);
+  opacity: 1;
+}
+
+.zyxdraw-left-panel .zyxdraw-eye.is-hidden-layer {
+  color: var(--text-accent);
+  opacity: 1;
+}
+
+.zyxdraw-left-panel .zyxdraw-eye.is-hidden-by-group {
+  opacity: 0.25;
+}
+
+/* Lines of a hidden shape (and its children) are faded. */
+.zyxdraw-left-panel .zyxdraw-hidden-line {
+  opacity: 0.45;
+}
+
+.zyxdraw-left-panel .cm-activeLine {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-center {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--background-secondary);
+}
+
+/* ---- bottom panel (under the drawing area) ---- */
+/* Height set from the drag handle above it (a fraction of the center column). */
+.zyxdraw-bottom-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  height: var(--zyxdraw-bottom-panel-height, 35%);
+  min-height: 3em;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.zyxdraw-bottom-panel.is-hidden {
+  display: none;
+}
+
+/* ---- notes: code blocks and embeds ---- */
+/* Same white frame as the .zyxd view and the exports: drawing colors (black lines, arrows)
+   assume a light background, whatever the Obsidian theme. */
+.zyxdraw-block svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: white;
+  box-shadow: 0 0 0 1px var(--background-modifier-border);
+}
+
+.zyxdraw-embed {
+  display: block;
+}
+
+/* ---- problems list ---- */
+.zyxdraw-problems {
+  flex: 0 0 auto;
+  max-height: 30%;
+  overflow: auto;
+}
+
+.zyxdraw-problems ul {
+  margin: 0;
+  /* Same room at the bottom as the Attributes (status bar). */
+  padding: var(--size-2-2) var(--size-4-2) 3.5em;
+  list-style: none;
+  font-size: var(--font-ui-small);
+}
+
+.zyxdraw-problem {
+  padding: var(--size-2-1) var(--size-4-2);
+  border-left: 3px solid var(--text-error);
+  margin-bottom: var(--size-2-1);
+  background: var(--background-primary);
+}
+
+.zyxdraw-problem.is-warning {
+  border-left-color: var(--text-warning);
+}
+
+.zyxdraw-problem.is-clickable {
+  cursor: pointer;
+}
+
+.zyxdraw-problem.is-clickable:hover {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-problem-line {
+  color: var(--text-muted);
+}
+
+.zyxdraw-problem-code {
+  color: var(--text-faint);
+  font-family: var(--font-monospace);
+}
+
+/* "New ZyxDraw drawing" dialog: name field with the extension after it. */
+.zyxdraw-new-drawing-name {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.zyxdraw-new-drawing-name input {
+  flex: 1;
+}
+
+.zyxdraw-new-drawing-name span {
+  color: var(--text-muted);
+}
+
+.zyxdraw-new-drawing-problem {
+  min-height: 1.5em;
+  margin-top: var(--size-4-1);
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+
+.zyxdraw-confirm ul {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+}
+
+/* ---- A library open in ZyxDraw (issues #24, #25): its shapes to look at and try ---- */
+/* No tools that add or color shapes: values are tried in the Attributes. */
+.zyxdraw-drawing-area.is-library .zyxdraw-edit-only {
+  display: none;
+}
+
+/* Shown over the drawing area, such as for a library without custom shapes. */
+.zyxdraw-stage-message {
+  padding: var(--size-4-4);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  text-align: center;
+}
