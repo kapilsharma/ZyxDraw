@@ -96,7 +96,9 @@ export interface DrawingHost {
 
 type Handle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 /** Tools that draw a new shape with clicks. */
-const DRAWING_TOOLS: Tool[] = ["polygon", "line", "pen", "curve"];
+const DRAWING_TOOLS: Tool[] = ["rect", "circle", "polygon", "line", "pen", "curve"];
+/** Tools that draw with one drag, or two clicks: line, rectangle and circle (issue #46). */
+const DRAG_TOOLS: Tool[] = ["rect", "circle", "line"];
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Element attributes a point drag previews (restored on cancel). */
@@ -184,8 +186,11 @@ export class DrawingEditor {
   private revealPointOnShow = false;
   /** Polygon tool: the points placed so far (frame coordinates), and the mouse. */
   private draft: { points: { x: number; y: number }[]; mouse: { x: number; y: number } | null } | null = null;
-  /** Line tool: the first end once placed (`pressed`: the button is still down, so release finishes). */
-  private lineDraft: { start: { x: number; y: number } | null; mouse: { x: number; y: number } | null; pressed: boolean } | null = null;
+  /**
+   * Line, rectangle and circle tools: the first point once placed (`pressed`: the button is
+   * still down, so release finishes). For a circle it is the center.
+   */
+  private dragDraft: { start: { x: number; y: number } | null; mouse: { x: number; y: number } | null; pressed: boolean } | null = null;
   /**
    * Pen tool: the nodes placed so far and the mouse. `press`: the button is down on node
    * `index` (dragging pulls out its curve handles); `closing`: it is the first node; `arc`:
@@ -370,7 +375,7 @@ export class DrawingEditor {
 
   private endDraft(): void {
     this.draft = null;
-    this.lineDraft = null;
+    this.dragDraft = null;
     if (this.pen?.press && this.stage.hasPointerCapture(this.pen.press.pointerId)) this.stage.releasePointerCapture(this.pen.press.pointerId);
     this.pen = null;
     this.svg?.querySelector(".zyxdraw-draft")?.remove();
@@ -396,7 +401,7 @@ export class DrawingEditor {
   /** Draws what the active drawing tool has placed so far. */
   private renderDraft(): void {
     this.svg?.querySelector(".zyxdraw-draft")?.remove();
-    if (this.tool === "line") this.renderLineDraft();
+    if (DRAG_TOOLS.includes(this.tool)) this.renderDragDraft();
     else if (this.tool === "pen") this.renderPenDraft();
     else if (this.tool === "curve") this.renderCurveDraft();
     else this.renderPolygonDraft();
@@ -416,26 +421,34 @@ export class DrawingEditor {
     d.points.forEach((p, i) => add("circle", { cx: p.x, cy: p.y, r: i === 0 ? r * 1.5 : r }, i === 0 ? `zyxdraw-point is-first${closing ? " is-selected" : ""}` : "zyxdraw-point"));
   }
 
-  // ---- line tool --------------------------------------------------------------------------
+  // ---- line, rectangle and circle tools ------------------------------------------------------
 
-  /** The line's second end: the mouse, at a multiple of 45 degrees from the first with `Shift`. */
-  private lineEnd(e: { clientX: number; clientY: number; altKey: boolean; shiftKey: boolean }): { x: number; y: number } | null {
+  /**
+   * The second point of a drag tool: the mouse. With `Shift`: a line keeps to 45 degree steps,
+   * a rectangle is a square. A circle is round already.
+   */
+  private dragEnd(e: { clientX: number; clientY: number; altKey: boolean; shiftKey: boolean }): { x: number; y: number } | null {
     const p = this.draftPoint(e);
-    const s = this.lineDraft?.start;
+    const s = this.dragDraft?.start;
     if (!p || !s || !e.shiftKey) return p;
+    if (this.tool === "rect") {
+      const side = Math.max(Math.abs(p.x - s.x), Math.abs(p.y - s.y));
+      return { x: s.x + Math.sign(p.x - s.x || 1) * side, y: s.y + Math.sign(p.y - s.y || 1) * side };
+    }
+    if (this.tool !== "line") return p;
     const len = Math.hypot(p.x - s.x, p.y - s.y);
     const angle = Math.round(Math.atan2(p.y - s.y, p.x - s.x) / (Math.PI / 4)) * (Math.PI / 4);
     return { x: s.x + len * Math.cos(angle), y: s.y + len * Math.sin(angle) };
   }
 
-  private onLineDown(e: PointerEvent): void {
-    const d = this.lineDraft;
+  private onDragDown(e: PointerEvent): void {
+    const d = this.dragDraft;
     if (!d) return;
     e.preventDefault();
     if (d.start) {
-      // Second click: the other end.
-      const p = this.lineEnd(e);
-      if (p) this.finishLine(d.start, p);
+      // Second click: the other end, corner, or the circle's edge.
+      const p = this.dragEnd(e);
+      if (p) this.finishDragTool(d.start, p);
       return;
     }
     const p = this.draftPoint(e);
@@ -447,29 +460,57 @@ export class DrawingEditor {
     this.renderDraft();
   }
 
-  private onLineUp(e: PointerEvent): void {
-    const d = this.lineDraft;
+  private onDragUp(e: PointerEvent): void {
+    const d = this.dragDraft;
     if (!d || !d.pressed) return;
     d.pressed = false;
     if (this.stage.hasPointerCapture(e.pointerId)) this.stage.releasePointerCapture(e.pointerId);
-    // Dragged: the line ends where the button is released. A click waits for a second click.
-    const p = this.lineEnd(e);
-    if (d.start && p && this.screenDistance(d.start, p) > 4) this.finishLine(d.start, p);
+    // Dragged: the shape ends where the button is released. A click waits for a second click.
+    const p = this.dragEnd(e);
+    if (d.start && p && this.screenDistance(d.start, p) > 4) this.finishDragTool(d.start, p);
   }
 
-  private finishLine(a: { x: number; y: number }, b: { x: number; y: number }): void {
-    if (this.screenDistance(a, b) < 2) return;
+  /**
+   * The box of the rectangle or circle drawn from `a` to `b`: a rectangle from corner to
+   * corner, a circle from its center to its edge.
+   */
+  private dragBox(a: { x: number; y: number }, b: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
+    if (this.tool === "circle") {
+      const r = Math.hypot(b.x - a.x, b.y - a.y);
+      return { x: a.x - r, y: a.y - r, w: 2 * r, h: 2 * r };
+    }
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+  }
+
+  /** Adds the line, rectangle or circle to the text and goes back to the select tool. */
+  private finishDragTool(a: { x: number; y: number }, b: { x: number; y: number }): void {
+    const tool = this.tool;
+    if (tool === "line") {
+      if (this.screenDistance(a, b) < 2) return;
+      this.setTool("select");
+      this.runInsert((t) => insertLine(t, a, b, this.fmt));
+      return;
+    }
+    if (tool !== "rect" && tool !== "circle") return;
+    const box = this.dragBox(a, b);
+    // Too thin to see: keep waiting for a better second point.
+    if (Math.min(box.w, box.h) * this.pxPerUnit() < 2) return;
     this.setTool("select");
-    this.runInsert((t) => insertLine(t, a, b, this.fmt));
+    this.runInsert((t) => insertShape(t, tool, box, { defaultUnit: this.host.defaultUnit() }));
   }
 
-  private renderLineDraft(): void {
-    const d = this.lineDraft;
+  private renderDragDraft(): void {
+    const d = this.dragDraft;
     if (!d?.start) return;
     const layer = this.draftLayer();
     if (!layer) return;
     const end = d.mouse ?? d.start;
-    layer.add("line", { x1: d.start.x, y1: d.start.y, x2: end.x, y2: end.y }, "zyxdraw-draft-shape");
+    if (this.tool === "line") layer.add("line", { x1: d.start.x, y1: d.start.y, x2: end.x, y2: end.y }, "zyxdraw-draft-shape");
+    else {
+      const box = this.dragBox(d.start, end);
+      if (this.tool === "circle") layer.add("circle", { cx: d.start.x, cy: d.start.y, r: box.w / 2 }, "zyxdraw-draft-shape");
+      else layer.add("rect", { x: box.x, y: box.y, width: box.w, height: box.h }, "zyxdraw-draft-shape");
+    }
     layer.add("circle", { cx: d.start.x, cy: d.start.y, r: layer.r }, "zyxdraw-point");
   }
 
@@ -718,7 +759,7 @@ export class DrawingEditor {
   setTool(tool: Tool): void {
     if (tool !== this.tool) this.endDraft();
     if (tool === "polygon" && !this.draft) this.draft = { points: [], mouse: null };
-    if (tool === "line" && !this.lineDraft) this.lineDraft = { start: null, mouse: null, pressed: false };
+    if (DRAG_TOOLS.includes(tool) && !this.dragDraft) this.dragDraft = { start: null, mouse: null, pressed: false };
     if ((tool === "pen" || tool === "curve") && !this.pen) this.pen = { nodes: [], mouse: null, press: null };
     const changed = tool !== this.tool;
     this.tool = tool;
@@ -924,8 +965,8 @@ export class DrawingEditor {
     this.toolButtons.set("hand", button("hand", TOOL_HELP.hand.tooltip, () => this.setTool("hand"), tools));
     bar.createDiv({ cls: "zyxdraw-toolbar-separator" });
     const toggle = (tool: Tool) => () => this.setTool(this.tool === tool ? "select" : tool);
-    button("square", "Add rectangle", () => this.add("rect"));
-    button("circle", "Add circle", () => this.add("circle"));
+    this.toolButtons.set("rect", button("square", TOOL_HELP.rect.tooltip, toggle("rect")));
+    this.toolButtons.set("circle", button("circle", TOOL_HELP.circle.tooltip, toggle("circle")));
     this.toolButtons.set("line", button("slash", TOOL_HELP.line.tooltip, toggle("line")));
     this.toolButtons.set(
       "polygon",
@@ -1389,8 +1430,8 @@ export class DrawingEditor {
       this.onDraftDown(e);
       return;
     }
-    if (this.tool === "line") {
-      this.onLineDown(e);
+    if (DRAG_TOOLS.includes(this.tool)) {
+      this.onDragDown(e);
       return;
     }
     if (this.tool === "pen" || this.tool === "curve") {
@@ -1531,9 +1572,9 @@ export class DrawingEditor {
       this.renderDraft();
       return;
     }
-    if (this.tool === "line" && this.lineDraft) {
-      if (this.lineDraft.start) {
-        this.lineDraft.mouse = this.lineEnd(e);
+    if (DRAG_TOOLS.includes(this.tool) && this.dragDraft) {
+      if (this.dragDraft.start) {
+        this.dragDraft.mouse = this.dragEnd(e);
         this.renderDraft();
       }
       return;
@@ -1622,8 +1663,8 @@ export class DrawingEditor {
       this.endPan();
       return;
     }
-    if (this.tool === "line") {
-      this.onLineUp(e);
+    if (DRAG_TOOLS.includes(this.tool)) {
+      this.onDragUp(e);
       return;
     }
     if (this.tool === "pen" || this.tool === "curve") {
@@ -1718,7 +1759,7 @@ export class DrawingEditor {
       this.finishPen(false);
       return;
     }
-    if (this.tool === "line") return;
+    if (DRAG_TOOLS.includes(this.tool)) return;
     // Double-click a point of the selected path: switch it between corner and smooth (issue #35).
     const point = (e.target as Element | null)?.closest?.("[data-point]")?.getAttribute("data-point");
     if (point !== undefined && point !== null && this.selected) {
@@ -1878,6 +1919,14 @@ export class DrawingEditor {
       this.setTool("polygon");
       return;
     }
+    if (!mod && !e.altKey && (e.key === "r" || e.key === "R")) {
+      this.setTool("rect");
+      return;
+    }
+    if (!mod && !e.altKey && (e.key === "o" || e.key === "O")) {
+      this.setTool("circle");
+      return;
+    }
     if (!mod && !e.altKey && (e.key === "l" || e.key === "L")) {
       this.setTool("line");
       return;
@@ -1890,10 +1939,10 @@ export class DrawingEditor {
       this.setTool("curve");
       return;
     }
-    if (this.tool === "line" && this.lineDraft) {
+    if (DRAG_TOOLS.includes(this.tool) && this.dragDraft) {
       if (e.key !== "Escape") return;
-      // First Escape drops the first end, the second leaves the tool.
-      if (this.lineDraft.start) this.lineDraft = { start: null, mouse: null, pressed: false };
+      // First Escape drops the first point, the second leaves the tool.
+      if (this.dragDraft.start) this.dragDraft = { start: null, mouse: null, pressed: false };
       else this.setTool("select");
       this.renderDraft();
       e.preventDefault();

@@ -45,6 +45,16 @@ describe("tool help", () => {
     expect(TOOLS.filter((t) => TOOL_HELP[t].hint).sort()).toEqual(drawingTools);
   });
 
+  it("draws rectangles and circles with the mouse, not at once on a click of their button (issue #46)", () => {
+    expect(drawing).not.toMatch(/this\.add\("(rect|circle)"\)/);
+    const list = drawing.match(/const DRAG_TOOLS: Tool\[\] = \[([^\]]*)\]/)?.[1] ?? "";
+    expect([...list.matchAll(/"(\w+)"/g)].map((m) => m[1]).sort()).toEqual(["circle", "line", "rect"]);
+    expect(TOOL_HELP.rect.key).toBe("R");
+    expect(TOOL_HELP.circle.key).toBe("O");
+    expect(TOOL_HELP.rect.steps.map((s) => s.how)).toEqual(expect.arrayContaining(["Drag", "Click, then click", "Shift"]));
+    expect(TOOL_HELP.circle.steps.map((s) => s.how)).toEqual(expect.arrayContaining(["Drag", "Click, then click"]));
+  });
+
   it("tells how to make a curve and take back a point with the pen (issue #33)", () => {
     const pen = TOOL_HELP.pen;
     expect(pen.hint).toBe("Click: corner · Press and drag: curve · Shift: arc · Backspace: remove last point · Enter: finish · Esc: stop");

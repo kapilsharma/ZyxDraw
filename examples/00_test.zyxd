@@ -26,3 +26,5 @@ path1_copy_as_step is path(fill=none, stroke=sky2, x=-21%, y=-30%):
 # Both product the same result
 
 text_around_path1_copy is text("Around", along=path1_copy_as_step, start=50%, align=middle, font-size=6, reverse=yes)
+
+ell is ellipse(cx=80, cy=55, rx=10, ry=20, fill=sky, rotate=45)

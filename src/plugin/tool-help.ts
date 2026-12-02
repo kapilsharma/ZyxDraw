@@ -6,7 +6,7 @@
  */
 
 /** The tools of the drawing area, in toolbar order. */
-export const TOOLS = ["select", "hand", "line", "polygon", "pen", "curve"] as const;
+export const TOOLS = ["select", "hand", "rect", "circle", "line", "polygon", "pen", "curve"] as const;
 export type Tool = (typeof TOOLS)[number];
 
 /** One action of a tool: what to do, and what it does. */
@@ -73,6 +73,33 @@ export const TOOL_HELP: Record<Tool, ToolHelp> = {
       { how: "Hold Space", does: "Use the hand with any tool, then go back to it" },
       { how: "Ctrl + mouse wheel", does: "Zoom in and out" },
       { how: "V", does: "Back to Select" },
+    ],
+  },
+  rect: {
+    name: "Rectangle",
+    key: "R",
+    tooltip: "Draw a rectangle (R): drag from corner to corner, or click both corners. Shift: square",
+    hint: "Drag, or click both corners · Shift: square · Esc: stop",
+    about: "Draw a rectangle.",
+    steps: [
+      { how: "Drag", does: "Draw a rectangle from the corner where you press to the corner where you let go" },
+      { how: "Click, then click", does: "Place one corner, then the opposite corner" },
+      { how: "Shift", does: "Make it a square" },
+      { how: "Alt", does: "Place freely, off the grid (when the grid is shown)" },
+      { how: "Esc", does: "Drop the first corner. Press again to leave the tool" },
+    ],
+  },
+  circle: {
+    name: "Circle",
+    key: "O",
+    tooltip: "Draw a circle (O): drag from the center out, or click the center, then the edge",
+    hint: "Drag from the center, or click the center, then the edge · Esc: stop",
+    about: "Draw a circle, starting from its center.",
+    steps: [
+      { how: "Drag", does: "Press at the center and let go where the edge should be" },
+      { how: "Click, then click", does: "Place the center, then a point on the edge" },
+      { how: "Alt", does: "Place freely, off the grid (when the grid is shown)" },
+      { how: "Esc", does: "Drop the center. Press again to leave the tool" },
     ],
   },
   line: {

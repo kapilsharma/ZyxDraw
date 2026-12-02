@@ -39,7 +39,9 @@
 | Fill and stroke color | Toolbar color buttons: pick a color, none, or one of the file's gradients, for every selected shape |
 | Layer order | Right-click: bring to front, forward, backward, send to back |
 | Find in text | Right-click: Show in text |
-| Add a shape | Toolbar: rectangle, circle, text |
+| Draw a rectangle | Toolbar rectangle button (`R`): drag from corner to corner, or click both corners. Hold `Shift` for a square |
+| Draw a circle | Toolbar circle button (`O`): drag from the center out, or click the center, then the edge |
+| Add text | Toolbar text button: a text in the middle of the drawing area |
 | Draw a line | Toolbar line button (`L`): drag, or click both ends. Hold `Shift` for 45° steps |
 | Draw a polygon | Toolbar polygon button (`P`): click to place points, click the first point or press `Enter` to finish. `Backspace` or `Ctrl+Z` removes the last point |
 | Draw a path (pen) | Toolbar pen button (`B`): click for a corner; press and drag for a curve; `Shift` for an arc. Click the first point to close, `Enter` or double-click to leave it open. See [Drawing with the pen](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#drawing-with-the-pen) |
@@ -55,7 +57,7 @@
 
 Every drawing edit changes only the numbers it must in the text, keeps their unit (`10%` stays a percent), and is one undo step. Comments and formatting are kept. Dragging a shape that is anchored (`right-of=api 60`) along that axis replaces the anchor with a position, and a notice says so.
 
-While the line, polygon, pen or curve tool is in use, a hint line at the bottom of the drawing area shows its keys. The **Help** tab in the right panel explains each tool in more detail.
+While the rectangle, circle, line, polygon, pen or curve tool is in use, a hint line at the bottom of the drawing area shows its keys. The **Help** tab in the right panel explains each tool in more detail.
 
 ### Drawing curves
 
