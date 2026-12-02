@@ -5,7 +5,7 @@
  */
 import { Platform } from "obsidian";
 import type { PanelView } from "./panels";
-import { TOOL_HELP, docsUrl, forPlatform, type Tool } from "./tool-help";
+import { TOOL_HELP, docsUrl, forPlatform, type Tool } from "@zoeynyxx/zyxd/editor";
 
 export class HelpView implements PanelView {
   readonly el: HTMLElement;

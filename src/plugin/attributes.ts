@@ -6,6 +6,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { PanelView } from "./panels";
 import { type CompileResult } from "@zoeynyxx/zyxd";
+import { colorToHex, hasSyntaxErrors } from "@zoeynyxx/zyxd/editor";
 import {
   SECTION_ORDER,
   allShapes,
@@ -28,11 +29,6 @@ export interface AttributesHost {
   select(path: string | null): void;
   /** Highlights step `step` of a path in the drawing (issue #40); nulls clear it. */
   highlightStep(path: string | null, step: number | null): void;
-}
-
-/** Edits need exact source ranges, so they are off while the text has syntax errors. */
-export function hasSyntaxErrors(result: CompileResult): boolean {
-  return result.diagnostics.some((d) => d.severity === "error" && d.code.startsWith("ZYX0"));
 }
 
 const COLOR_KINDS = new Set(["paint"]);
@@ -319,24 +315,4 @@ function listFor(f: PropertyField): string | null {
   if (f.kind === "shadow") return "shadow";
   if (f.kind === "ref" || f.kind === "anchorX" || f.kind === "anchorY") return "shapes";
   return null;
-}
-
-let colorCtx: CanvasRenderingContext2D | null = null;
-
-/** A CSS color as `#rrggbb` (for a color picker), or null for none, gradients and unknown names. */
-export function colorToHex(color: string): string | null {
-  if (!color || color === "none" || color === "transparent") return null;
-  if (/^#[0-9a-f]{6}$/i.test(color)) return color.toLowerCase();
-  colorCtx ??= createEl("canvas").getContext("2d");
-  const ctx = colorCtx;
-  if (!ctx) return null;
-  // An unknown color leaves the previous one: two different starting colors tell it apart.
-  const read = (start: string) => {
-    ctx.fillStyle = start;
-    ctx.fillStyle = color;
-    return String(ctx.fillStyle);
-  };
-  const a = read("#000001");
-  if (a !== read("#000002")) return null;
-  return /^#[0-9a-f]{6}$/i.test(a) ? a : null;
 }

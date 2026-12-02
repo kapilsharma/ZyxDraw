@@ -32,7 +32,6 @@ import {
   type EditResult,
 } from "@zoeynyxx/zyxd/edit";
 import { definitionAtCursor, definitionLinks } from "./navigate";
-import { DrawingEditor } from "./drawing";
 import { layerToggles, layerTracking, setLayers } from "./layers";
 import { LOGO_ICON } from "./logo";
 import { AttributesForm } from "./attributes";
@@ -42,7 +41,8 @@ import { ConfirmModal } from "./confirm";
 import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { compileInVault } from "./host";
-import { createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { DrawingEditor, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
 
@@ -167,7 +167,7 @@ export class ZyxView extends TextFileView {
       pointSelected: (path, index) => this.followPoint(path, index),
       activeLayer: () => this.activeLayer,
       toolChanged: (tool) => this.helpView?.setTool(tool),
-    });
+    }, obsidianUi);
     this.bottomPanel = center.createDiv({ cls: "zyxdraw-bottom-panel" });
     this.attributes = new AttributesForm(this.bottomPanel, {
       current: () => this.current(),
