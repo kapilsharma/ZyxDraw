@@ -278,7 +278,7 @@ export class AttributesForm implements PanelView {
     picker.addEventListener("change", () => onPick(picker.value));
   }
 
-  /** Suggestions for fields that name things: shapes, styles, clips, gradients. Returns datalist ids. */
+  /** Suggestions for fields that name things: shapes, styles, clips, gradients, patterns. Returns datalist ids. */
   private datalists(result: CompileResult): Record<string, string> {
     const make = (key: string, values: string[]): [string, string] => {
       const id = `zyxdraw-list-${key}-${Math.random().toString(36).slice(2)}`;
@@ -289,8 +289,8 @@ export class AttributesForm implements PanelView {
     const shapes = allShapes(result.scene).filter((s) => !s.generated && s.name).map((s) => s.path);
     const styles = result.tree.statements.filter((s) => s.kind === "style" && s.name).map((s) => s.name!);
     const clips = result.tree.statements.filter((s) => s.kind === "clipDef" && s.name).map((s) => s.name!);
-    const gradients = result.tree.statements.filter((s) => s.kind === "gradientDef" && s.name).map((s) => s.name!);
-    return Object.fromEntries([make("shapes", shapes), make("styles", styles), make("clips", clips), make("paints", gradients)]);
+    const paints = result.tree.statements.filter((s) => (s.kind === "gradientDef" || s.kind === "patternDef") && s.name).map((s) => s.name!);
+    return Object.fromEntries([make("shapes", shapes), make("styles", styles), make("clips", clips), make("paints", paints), make("shadow", ["yes", "no", "2", "4", "8"])]);
   }
 
   private commit(path: string | null, name: string, value: string): void {
@@ -316,6 +316,7 @@ function listFor(f: PropertyField): string | null {
   if (f.name === "style") return "styles";
   if (f.name === "clip-path") return "clips";
   if (f.kind === "paint") return "paints";
+  if (f.kind === "shadow") return "shadow";
   if (f.kind === "ref" || f.kind === "anchorX" || f.kind === "anchorY") return "shapes";
   return null;
 }

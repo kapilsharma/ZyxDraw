@@ -36,7 +36,8 @@
 | Copy, cut, paste | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` (`Cmd` on Mac), or right-click. Shapes are copied as Zyxd text, so they also paste into the text editor or another drawing. Names already used get a number (`box` → `box1`) |
 | Duplicate | `Ctrl+D`, or right-click: a copy 10 px down and right, drawn on top |
 | Group / ungroup | `Ctrl+G` / `Ctrl+Shift+G`, or right-click. Nothing moves on the canvas |
-| Fill and stroke color | Toolbar color buttons: pick a color, none, or one of the file's gradients, for every selected shape |
+| Fill and stroke color | Toolbar color buttons: pick a color, none, or one of the file's gradients or patterns, for every selected shape |
+| Shadow | Attributes, *Fill and stroke*: `shadow` takes `yes`, `no` or a size in pixels |
 | Layer order | Right-click: bring to front, forward, backward, send to back |
 | Find in text | Right-click: Show in text |
 | A custom shape used many times | An edit changes only the use you edited, even when you click a part inside it: moving, colors and parameters are written on that use's line. The definition and the other uses stay as they are. To change every use, edit the definition in the left panel |

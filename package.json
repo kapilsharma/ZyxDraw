@@ -1,6 +1,6 @@
 {
   "name": "zyxdraw",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Diagram-as-code for Obsidian: readable text, live drawing, two-way sync.",
   "private": true,
   "type": "module",
@@ -31,6 +31,6 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@zoeynyxx/zyxd": "0.1.1"
+    "@zoeynyxx/zyxd": "0.2.0"
   }
 }

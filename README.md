@@ -85,7 +85,8 @@ An AI agent that can run commands can check its own drawing before it answers: `
 | Text editor | Syntax colors, autocomplete, problems underlined with the reason, `Ctrl`+click to go to a definition |
 | [Attributes, Layers and Help](docs/editing.md#getting-started) | The **Attributes** of the selected shape in the bottom panel, and the **Layers** and **Help** tabs in the right panel. **Help** explains the tool in use |
 | [Custom shapes and libraries](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#custom-shapes-and-libraries) | Shapes with parameters, kept in `.zyxdl` library files and shared by many drawings. [Ready-made libraries](library/README.md) included |
-| [Gradients](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#gradients) and [clipping](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#clipping) | Smooth color blends and cut-out shapes, written as plain SVG |
+| [Gradients](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#gradients), [patterns](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#patterns) and [clipping](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#clipping) | Smooth color blends, hatching, grids and dots, and cut-out shapes, written as plain SVG |
+| [Shadow](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#shadow) | `shadow=yes` gives any shape a soft shadow |
 | [Text along a path](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#text-along-a-path) | A label that follows a curved line: `text("Along the curve", along=curve)` |
 | [Infinite canvas](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#position-and-size) | `canvas(infinite)` for drawings that keep growing |
 | In your notes | A ```` ```zyxd ```` code block, or an embed `![[diagram.zyxd]]`, shows the drawing inside a note |
