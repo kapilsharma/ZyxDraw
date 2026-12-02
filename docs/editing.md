@@ -39,6 +39,7 @@
 | Fill and stroke color | Toolbar color buttons: pick a color, none, or one of the file's gradients, for every selected shape |
 | Layer order | Right-click: bring to front, forward, backward, send to back |
 | Find in text | Right-click: Show in text |
+| A custom shape used many times | An edit changes only the use you edited, even when you click a part inside it: moving, colors and parameters are written on that use's line. The definition and the other uses stay as they are. To change every use, edit the definition in the left panel |
 | Draw a rectangle | Toolbar rectangle button (`R`): drag from corner to corner, or click both corners. Hold `Shift` for a square |
 | Draw an ellipse or circle | Toolbar circle button (`O`): drag from corner to corner, or click both corners, for an ellipse. Hold `Shift` for a circle; a box that comes out square (often with the grid) also gives a circle |
 | Add text | Toolbar text button: a text in the middle of the drawing area |
