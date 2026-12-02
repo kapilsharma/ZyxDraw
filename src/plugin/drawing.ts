@@ -4,7 +4,7 @@
  * text, then the drawing is recompiled. See Docs/dev/Editor.md.
  */
 import { Menu, Notice, Platform, setIcon } from "obsidian";
-import { type Box, type CompileResult, type GradientDef, type Scene, type Shape } from "@zoeynyxx/zyxdraw";
+import { type Box, type CompileResult, type GradientDef, type Scene, type Shape } from "@zoeynyxx/zyxd";
 import {
   allShapes,
   bendableSides,
@@ -64,7 +64,7 @@ import {
   type Reorder,
   writeAsD,
   writeAsSteps,
-} from "@zoeynyxx/zyxdraw/edit";
+} from "@zoeynyxx/zyxd/edit";
 import { colorToHex, hasSyntaxErrors } from "./attributes";
 import type { Guide } from "./settings";
 import { uniqueIds } from "./svg";

@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { compile } from "@zoeynyxx/zyxdraw";
+import { compile } from "@zoeynyxx/zyxd";
 
 const ROOT = resolve("library");
 /** The plugin's library folder, as a vault path: the libraries are copied into it. */

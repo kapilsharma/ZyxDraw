@@ -27,9 +27,9 @@
 | Select several | `Shift`+click adds or removes a shape; drag a box on empty space to select the shapes inside it; `Ctrl+A` selects all. Hidden shapes (`display=none`) are skipped. Move, nudge, delete, color, copy and group then work on all of them |
 | Move | Drag, or arrow keys (Shift for 10 px) |
 | Resize | Drag a handle (rectangles, circles, ellipses, groups with a size) |
-| Edit points | Select a path, polygon, polyline or line: drag its points (squares) or curve handles (circles). Only those numbers change in the text. With text and drawing side by side, clicking a point selects its numbers in the text. For paths, see [Changing a path](paths.md#changing-a-path) |
-| Read a path in plain words | Hover over a path's `d` in the text: a numbered list explains each step. The Attributes of a selected path show the same steps under **Steps of d**, a field for each number. See [Reading d](paths.md#reading-d) |
-| Bend a side | Select a path and drag one of its sides (the line itself, not the dot in its middle): it bends through the spot you hold; an arc stays part of a circle. `Ctrl` + drag (`Cmd` on Mac) moves the whole path instead. See [Changing a path](paths.md#changing-a-path) |
+| Edit points | Select a path, polygon, polyline or line: drag its points (squares) or curve handles (circles). Only those numbers change in the text. With text and drawing side by side, clicking a point selects its numbers in the text. For paths, see [Changing a path](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#changing-a-path) |
+| Read a path in plain words | Hover over a path's `d` in the text: a numbered list explains each step. The Attributes of a selected path show the same steps under **Steps of d**, a field for each number. See [Reading d](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#reading-d) |
+| Bend a side | Select a path and drag one of its sides (the line itself, not the dot in its middle): it bends through the spot you hold; an arc stays part of a circle. `Ctrl` + drag (`Cmd` on Mac) moves the whole path instead. See [Changing a path](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#changing-a-path) |
 | Corner or smooth | Double-click a point of a selected path, or right-click it: **Make smooth** / **Make corner** |
 | Write a path as steps | Right-click a path: **Write as steps** turns its `d` into one step per line (`start`, `line`, `curve`, ...), **Write as d** turns it back. The drawing does not change. See [Paths written as steps](language.md#paths-written-as-steps) |
 | Delete | `Delete` or `Backspace` |
@@ -42,9 +42,9 @@
 | Add a shape | Toolbar: rectangle, circle, text |
 | Draw a line | Toolbar line button (`L`): drag, or click both ends. Hold `Shift` for 45° steps |
 | Draw a polygon | Toolbar polygon button (`P`): click to place points, click the first point or press `Enter` to finish. `Backspace` or `Ctrl+Z` removes the last point |
-| Draw a path (pen) | Toolbar pen button (`B`): click for a corner; press and drag for a curve; `Shift` for an arc. Click the first point to close, `Enter` or double-click to leave it open. See [Drawing with the pen](paths.md#drawing-with-the-pen) |
-| Draw a smooth curve | Toolbar curve button (`C`): click points and a smooth curve goes through every one, no handles. See [Drawing with the curve tool](paths.md#drawing-with-the-curve-tool) |
-| Continue a path | Select an open path or polyline and click the **+** beside one of its ends, then draw on. See [Going on from an end](paths.md#going-on-from-an-end) |
+| Draw a path (pen) | Toolbar pen button (`B`): click for a corner; press and drag for a curve; `Shift` for an arc. Click the first point to close, `Enter` or double-click to leave it open. See [Drawing with the pen](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#drawing-with-the-pen) |
+| Draw a smooth curve | Toolbar curve button (`C`): click points and a smooth curve goes through every one, no handles. See [Drawing with the curve tool](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#drawing-with-the-curve-tool) |
+| Continue a path | Select an open path or polyline and click the **+** beside one of its ends, then draw on. See [Going on from an end](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md#going-on-from-an-end) |
 | Add / delete points | On a selected polygon, polyline or path, click or drag the dot in the middle of a side to add a point; click a point and press `Delete` to remove it |
 | Attributes | Attributes button in the view header: a form under the drawing for the selected shape, or the canvas when nothing is selected. Press Enter or leave the field to apply; clear a field to remove the attribute |
 | Zoom | Toolbar, or `Ctrl` + mouse wheel |
@@ -59,7 +59,7 @@ While the line, polygon, pen or curve tool is in use, a hint line at the bottom 
 
 ### Drawing curves
 
-The pen (`B`) and curve (`C`) tools draw paths: lines and shapes with curves and arcs. How to draw them, change them afterwards, and read the `d` text they write is in its own guide: [Drawing and editing paths](paths.md).
+The pen (`B`) and curve (`C`) tools draw paths: lines and shapes with curves and arcs. How to draw them, change them afterwards, and read the `d` text they write is in its own guide: [Drawing and editing paths](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md).
 
 ## Commands
 

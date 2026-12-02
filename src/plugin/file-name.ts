@@ -1,5 +1,5 @@
 // Checks a name typed for a new drawing or library. No Obsidian imports, so tests can check it.
-import { libraryNameProblem } from "@zoeynyxx/zyxdraw";
+import { libraryNameProblem } from "@zoeynyxx/zyxd";
 
 /** Characters no file name may contain (Windows, macOS, Linux, mobile). */
 const FORBIDDEN = /[\\/:*?"<>|]/;

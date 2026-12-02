@@ -1,15 +1,18 @@
 # ZyxDraw
 
-> ZyxDraw is an Obsidian plugin for drawing as text. Drawings are written in Zyxd, a small text language that exports to plain SVG. To write or fix a Zyxd drawing, read the guide for AI assistants first: Zyxd is new and not in your training data.
+> ZyxDraw is an Obsidian plugin for drawing as text. Drawings are written in Zyxd, a small text language that exports to plain SVG. Zyxd is also the npm package `@zoeynyxx/zyxd`. To write or fix a Zyxd drawing, read the guide for AI assistants first: Zyxd is new and not in your training data.
+
+If you can run commands, check a drawing before you answer: `npx @zoeynyxx/zyxd check drawing.zyxd` lists every problem with its line and column (`--json` for JSON), and `npx @zoeynyxx/zyxd render drawing.zyxd -o drawing.svg` writes the SVG. Section 12 of the guide explains both.
 
 ## Docs
 
-- [Zyxd guide for AI assistants](https://raw.githubusercontent.com/kapilsharma/ZyxDraw/main/docs/zyxd-for-ai.md): the whole language on one page, with tested examples and common mistakes. Read this first.
-- [Language reference](https://raw.githubusercontent.com/kapilsharma/ZyxDraw/main/docs/language.md): every shape and attribute in more detail.
-- [Tutorial](https://raw.githubusercontent.com/kapilsharma/ZyxDraw/main/docs/tutorial.md): first drawings, step by step.
-- [Paths](https://raw.githubusercontent.com/kapilsharma/ZyxDraw/main/docs/paths.md): drawing and editing paths, what the letters of `d` mean, and writing a path as steps.
+- [Zyxd guide for AI assistants](https://raw.githubusercontent.com/ZoeyNyxx/zyxd/main/docs/zyxd-for-ai.md): the whole language on one page, with tested examples and common mistakes. Read this first.
+- [Language reference](https://raw.githubusercontent.com/ZoeyNyxx/zyxd/main/docs/language.md): every shape and attribute in more detail.
+- [Tutorial](https://raw.githubusercontent.com/ZoeyNyxx/zyxd/main/docs/tutorial.md): first drawings, step by step.
+- [Paths](https://raw.githubusercontent.com/ZoeyNyxx/zyxd/main/docs/paths.md): drawing and editing paths, what the letters of `d` mean, and writing a path as steps.
 
 ## Optional
 
 - [Example drawings](https://github.com/kapilsharma/ZyxDraw/tree/main/examples): complete `.zyxd` files.
 - [Ready-made libraries](https://raw.githubusercontent.com/kapilsharma/ZyxDraw/main/library/README.md): shapes a drawing can import.
+- [The Zyxd package on npm](https://www.npmjs.com/package/@zoeynyxx/zyxd): compile Zyxd to SVG in JavaScript, and the `zyxd` command.

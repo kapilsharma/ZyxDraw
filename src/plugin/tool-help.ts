@@ -35,8 +35,8 @@ export interface ToolHelp {
 /** Where the full help is: the editing guide, section "Editing in the drawing area". */
 export const DOCS_URL = "https://github.com/kapilsharma/ZyxDraw/blob/main/docs/editing.md#editing-in-the-drawing-area";
 
-/** The guide to drawing and editing paths, for the pen and curve tools. */
-export const PATHS_DOCS_URL = "https://github.com/kapilsharma/ZyxDraw/blob/main/docs/paths.md";
+/** The guide to drawing and editing paths, for the pen and curve tools. It lives with the language docs. */
+export const PATHS_DOCS_URL = "https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md";
 
 /** Where the full help for `tool` is. */
 export function docsUrl(tool: Tool): string {

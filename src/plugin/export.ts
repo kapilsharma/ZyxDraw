@@ -1,5 +1,5 @@
 import { App, Notice, TFile, normalizePath } from "obsidian";
-import { toJsonCanvas, type CompileResult } from "@zoeynyxx/zyxdraw";
+import { toJsonCanvas, type CompileResult } from "@zoeynyxx/zyxd";
 import type { ZyxSettings } from "./settings";
 
 /** Renders an SVG string to a PNG blob through a browser canvas (works on desktop and mobile). */

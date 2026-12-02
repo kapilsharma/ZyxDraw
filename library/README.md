@@ -8,7 +8,7 @@ Ready-made shapes for ZyxDraw. Each `.zyxdl` file here is a **library**: custom 
 
 ## Using a library
 
-1. Copy the `.zyxdl` file into the **library folder** set in ZyxDraw's settings, keeping its folders. For example, `shapes/speech.zyxdl` goes to `<library folder>/shapes/speech.zyxdl`.
+1. Copy the `.zyxdl` file into the **library folder** set in ZyxDraw's settings, keeping its folders. For example, `shapes/speech.zyxdl` goes to `<library folder>/shapes/speech.zyxdl`. With the `zyxd` command (npm package `@zoeynyxx/zyxd`), put it next to the drawing in the same way, or pass the folder that holds `shapes/` as `--library <folder>`.
 2. Import the shapes in a drawing, and use them like any other shape:
 
 ```text
@@ -65,4 +65,4 @@ A library is accepted when:
 - it has a row in `index.json` and in the table above;
 - it imports only libraries from this folder;
 - it uses only shapes, icons or artwork it is allowed to share under its licence;
-- the plugin's tests pass. They compile every library here, and check `index.json` and the `preview()` blocks.
+- the tests pass. They compile every library here, and check `index.json` and the `preview()` blocks.
