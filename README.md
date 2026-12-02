@@ -28,19 +28,19 @@ ZyxDraw is a quick tool for people taking notes. It is not trying to replace any
 <table>
   <tr>
     <td><img src="./images/005_system_design_1.png" alt="System design diagram"><br><a href="./examples/02_system_design.zyxd">System design</a></td>
-    <td><img src="./images/006_app_wireframe.png" alt="App wireframe"><br><a href="./examples/07_app_wireframe.zyxd">App wireframe</a></td>
+    <td><img src="./images/006_app_wireframe.png" alt="App wireframe"><br><a href="./examples/07_app_wireframe.zyxd">App wireframe</a> · <a href="https://zoeynyxx.github.io/zyxd/#example=wireframe">try it</a></td>
   </tr>
   <tr>
-    <td><img src="./images/008_heros_journey.png" alt="The hero's journey, a story-writing guide"><br><a href="./examples/10_heros_journey.zyxd">Hero's journey</a></td>
+    <td><img src="./images/008_heros_journey.png" alt="The hero's journey, a story-writing guide"><br><a href="./examples/10_heros_journey.zyxd">Hero's journey</a> · <a href="https://zoeynyxx.github.io/zyxd/#example=journey">try it</a></td>
     <td><img src="./images/007_system_design_2.png" alt="A large system design on an infinite canvas"><br><a href="./examples/08_system_design_sample.zyxd">Infinite canvas</a></td>
   </tr>
   <tr>
-    <td><img src="./images/009_kingfisher.png" alt="Vector drawing of a kingfisher"><br><a href="./examples/11_kingfisher.zyxd">Kingfisher</a></td>
-    <td><img src="./images/010_teddy.png" alt="Vector drawing of a teddy bear"><br><a href="./examples/12_teddy.zyxd">Teddy</a></td>
+    <td><img src="./images/009_kingfisher.png" alt="Vector drawing of a kingfisher"><br><a href="./examples/11_kingfisher.zyxd">Kingfisher</a> · <a href="https://zoeynyxx.github.io/zyxd/#example=kingfisher">try it</a></td>
+    <td><img src="./images/010_teddy.png" alt="Vector drawing of a teddy bear"><br><a href="./examples/12_teddy.zyxd">Teddy</a> · <a href="https://zoeynyxx.github.io/zyxd/#example=panda">try it</a></td>
   </tr>
 </table>
 
-Every picture is made from a short `.zyxd` text file. Click a name to read its text.
+Every picture is made from a short `.zyxd` text file. Click a name to read its text, or **try it** to change it in your browser.
 
 ## A 30-second example
 
@@ -57,6 +57,8 @@ line(from=block_a, to=block_b, arrow=end, label="Text")
 ```
 
 ![The drawing made by the text above: a yellow box joined to a green box by an arrow](./images/001_example_1.png)
+
+[Try this example in your browser](https://zoeynyxx.github.io/zyxd/#example=first): change a color or a size and watch the drawing follow.
 
 - `name is type(...)` gives a shape or style a name, so you can use it later.
 - A **style** is a set of colors and lines you can reuse: `style=primary`.
