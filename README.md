@@ -4,6 +4,8 @@
 
 **Drawing as text for Obsidian.** Type a few readable lines, or draw with the mouse. Both stay in step, and every drawing exports to plain SVG.
 
+**[Try it in your browser](https://zoeynyxx.github.io/zyxd/)** before you install: type on the left, and the drawing follows on the right. The demo shows the text side. Drawing and dragging with the mouse, libraries and drawings in your notes are in the plugin.
+
 <!--
   GIF goes here (about 10 seconds): text on the left, drawing on the right.
   Type a line, the shape appears; drag a shape, its numbers change in the text. Until it is recorded, the picture below stands in.
@@ -103,6 +105,7 @@ To install by hand instead, download `main.js`, `manifest.json` and `styles.css`
 
 ## Learn more
 
+- [Online demo](https://zoeynyxx.github.io/zyxd/): write a drawing in your browser, with examples to start from. Nothing to install.
 - [Tutorial](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/tutorial.md): your first drawings, step by step.
 - [Zyxd guide for AI](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/zyxd-for-ai.md): the whole language on one page, for AI assistants (and quick readers).
 - [Language reference](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md): shapes, positions, groups, layers, styles, gradients, custom shapes and libraries.

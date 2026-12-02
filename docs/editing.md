@@ -1,5 +1,7 @@
 # Using ZyxDraw in Obsidian
 
+To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.github.io/zyxd/). It has the left panel and the drawing; editing in the drawing area, libraries and everything below are in the plugin.
+
 ## Getting started
 
 - **New drawing:** right-click a folder in the file explorer and choose **New ZyxDraw drawing**, or use the ribbon icon or the command **ZyxDraw: New drawing**. It asks for the name, then creates and opens the `.zyxd` file.
