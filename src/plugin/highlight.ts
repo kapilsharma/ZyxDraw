@@ -18,7 +18,7 @@ export interface HighlightRange {
   cls: TokenClass;
 }
 
-const KEYWORDS = new Set(["style", "canvas", "shape", "clip", "gradient", "stop", "import", "export", "from", "is", "layer", "preview", ...Object.keys(SHAPES)]);
+const KEYWORDS = new Set(["style", "canvas", "shape", "clip", "gradient", "pattern", "stop", "import", "export", "from", "is", "layer", "preview", ...Object.keys(SHAPES)]);
 /** The steps of a path written as steps (issue #41): keywords in a path's block only. */
 const STEPS = new Set(STEP_NAMES);
 /** `name is type(`: the word at the start of a line is a name when `is` follows it. */

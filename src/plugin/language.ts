@@ -1,12 +1,12 @@
 /** Syntax colors and autocomplete for the ZyxDraw editor (CodeMirror 6, provided by Obsidian). */
 import { autocompletion, type Completion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
 import { EditorState, type Extension } from "@codemirror/state";
-import { GRADIENT, SHAPES, STEP_NAMES, STOP, isShapeType, stepSpec, type AttrSpec } from "@zoeynyxx/zyxd";
+import { GRADIENT, PATTERN, SHAPES, STEP_NAMES, STOP, isShapeType, stepSpec, type AttrSpec } from "@zoeynyxx/zyxd";
 import { zyxHighlighting } from "./highlight";
 
 const BUILTINS = Object.keys(SHAPES);
 /** `name is ...`: what can follow `is`. */
-const DEFINE_KEYWORDS = ["style", "shape", "clip", "gradient"];
+const DEFINE_KEYWORDS = ["style", "shape", "clip", "gradient", "pattern"];
 /** Lines without a name. */
 const LINE_KEYWORDS = ["canvas", "import", "export"];
 const NAME = "[A-Za-z_][\\w-]*";
@@ -25,12 +25,14 @@ function namesIn(doc: string) {
   const defs = new Set<string>();
   const clips = new Set<string>();
   const gradients = new Set<string>();
+  const patterns = new Set<string>();
   // `name is type(`
   for (const m of doc.matchAll(new RegExp(`^[ \\t]*(${NAME})[ \\t]+is[ \\t]+(${NAME})[ \\t]*\\(`, "gm"))) {
     if (m[2] === "style") styles.add(m[1]);
     else if (m[2] === "shape") defs.add(m[1]);
     else if (m[2] === "clip") clips.add(m[1]);
     else if (m[2] === "gradient") gradients.add(m[1]);
+    else if (m[2] === "pattern") patterns.add(m[1]);
     else shapes.add(m[1]);
   }
   // `import a, b as c from ...`: the names used in this file (after `as` when renamed).
@@ -40,7 +42,7 @@ function namesIn(doc: string) {
       if (used) defs.add(used);
     }
   }
-  return { shapes: [...shapes], styles: [...styles], defs: [...defs], clips: [...clips], gradients: [...gradients] };
+  return { shapes: [...shapes], styles: [...styles], defs: [...defs], clips: [...clips], gradients: [...gradients], patterns: [...patterns] };
 }
 
 /**
@@ -101,7 +103,7 @@ function context(text: string): { depth: number; type: string | null; lineStart:
 }
 
 function attrSpecs(type: string | null): { names: string[]; spec: (n: string) => AttrSpec | undefined } {
-  const s = type === "gradient" ? GRADIENT : type === "stop" ? STOP : SHAPES[type && isShapeType(type) ? type : "group"];
+  const s = type === "gradient" ? GRADIENT : type === "pattern" ? PATTERN : type === "stop" ? STOP : SHAPES[type && isShapeType(type) ? type : "group"];
   return {
     names: [...Object.keys(s.attrs), ...Object.keys(s.aliases)],
     spec: (n) => s.attrs[s.aliases[n] ?? n],
@@ -111,7 +113,8 @@ function attrSpecs(type: string | null): { names: string[]; spec: (n: string) =>
 /** `preview():`, offered at the start of a line in a library only (issue #23). */
 const PREVIEW: Completion = { label: "preview", type: "keyword", detail: "example uses, shown when the library is open", apply: "preview():\n  " };
 
-function complete(ctx: CompletionContext, library: boolean): CompletionResult | null {
+/** Suggestions at the cursor. Exported for tests. */
+export function complete(ctx: CompletionContext, library: boolean): CompletionResult | null {
   const word = ctx.matchBefore(/[\w.-]*/);
   if (!word || (word.from === word.to && !ctx.explicit)) return null;
   const doc = ctx.state.doc.toString();
@@ -148,7 +151,7 @@ function complete(ctx: CompletionContext, library: boolean): CompletionResult | 
       options = [...types, ...LINE_KEYWORDS.map((label) => ({ label, type: "keyword" })), ...(library ? [PREVIEW] : [])];
     } else if (/^\s*export\s+(?:[\w-]+\s*,\s*)*$/.test(line)) {
       // `export |`: the names this file defines or imports.
-      const all = new Set([...names.defs, ...names.styles, ...names.gradients, ...names.clips]);
+      const all = new Set([...names.defs, ...names.styles, ...names.gradients, ...names.patterns, ...names.clips]);
       options = [...all].map((label) => ({ label, type: "variable" }));
     } else if (/^\s*import\s+\*\s+$/.test(line)) {
       options = [{ label: "from", type: "keyword", apply: "from " }];
@@ -174,10 +177,15 @@ function complete(ctx: CompletionContext, library: boolean): CompletionResult | 
       if (REF_ATTRS.has(attr)) options = names.shapes.map((label) => ({ label, type: "variable" }));
       else if (attr === "style") options = names.styles.map((label) => ({ label, type: "variable" }));
       else if (attr === "clip-path") options = names.clips.map((label) => ({ label, type: "variable" }));
-      else if (sp?.kind === "enum") options = (sp.values ?? []).map((label) => ({ label, type: "enum" }));
+      else if (sp?.kind === "enum" || sp?.kind === "shadow") options = (sp.values ?? []).map((label) => ({ label, type: "enum" }));
       else if (sp?.kind === "paint") {
         options = [
-          ...(type === "gradient" || type === "stop" ? [] : names.gradients.map((label) => ({ label, type: "variable", detail: "gradient" }))),
+          ...(type === "gradient" || type === "stop" || type === "pattern"
+            ? []
+            : [
+                ...names.gradients.map((label) => ({ label, type: "variable", detail: "gradient" })),
+                ...names.patterns.map((label) => ({ label, type: "variable", detail: "pattern" })),
+              ]),
           ...COLORS.map((label) => ({ label, type: "constant" })),
         ];
       }

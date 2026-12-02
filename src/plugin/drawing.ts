@@ -4,7 +4,7 @@
  * text, then the drawing is recompiled. See Docs/dev/Editor.md.
  */
 import { Menu, Notice, Platform, setIcon } from "obsidian";
-import { type Box, type CompileResult, type GradientDef, type Scene, type Shape } from "@zoeynyxx/zyxd";
+import { type Box, type CompileResult, type GradientDef, type PatternDef, type Scene, type Shape } from "@zoeynyxx/zyxd";
 import {
   allShapes,
   bendableSides,
@@ -1015,7 +1015,7 @@ export class DrawingEditor {
       b.setAttribute("aria-disabled", String(!shape));
       const swatch = b.querySelector<HTMLElement>(".zyxdraw-paint-swatch");
       if (!swatch) continue;
-      const css = t && shape ? cssPaint(paintOf(shape, which), t.scene.gradients ?? []) : null;
+      const css = t && shape ? cssPaint(paintOf(shape, which), t.scene.gradients ?? [], t.scene.patterns ?? []) : null;
       swatch.toggleClass("is-none", css === null);
       swatch.setCssStyles({ background: css ?? "" });
     }
@@ -1034,6 +1034,12 @@ export class DrawingEditor {
     if (gradients.length > 0) {
       menu.addSeparator();
       for (const g of gradients) menu.addItem((i) => i.setTitle(`Gradient \`${g}\``).setIcon("blend").onClick(() => this.applyPaint(which, g)));
+    }
+    // Patterns (issue #59, package ZoeyNyxx/zyxd#4): used by name, like gradients.
+    const patterns = cur?.result.tree.statements.filter((s) => s.kind === "patternDef" && s.name).map((s) => s.name!) ?? [];
+    if (patterns.length > 0) {
+      menu.addSeparator();
+      for (const p of patterns) menu.addItem((i) => i.setTitle(`Pattern \`${p}\``).setIcon("hash").onClick(() => this.applyPaint(which, p)));
     }
     menu.addSeparator();
     menu.addItem((i) => i.setTitle("Default (remove from the text)").setIcon("eraser").onClick(() => this.applyPaint(which, "")));
@@ -2155,15 +2161,31 @@ function paintOf(shape: Shape, which: "fill" | "stroke"): string {
   return (which === "fill") === (shape.type !== "line") ? "black" : "none";
 }
 
-/** A paint for CSS: a color as is, a gradient as a CSS gradient, null for none. */
-function cssPaint(value: string, gradients: GradientDef[]): string | null {
+/** A paint for CSS: a color as is, a gradient as a CSS gradient, a pattern drawn in CSS, null for none. */
+function cssPaint(value: string, gradients: GradientDef[], patterns: PatternDef[]): string | null {
   if (value === "none" || value === "transparent") return null;
   const id = /^url\(#(.+)\)$/.exec(value)?.[1];
   if (!id) return value;
+  const p = patterns.find((x) => x.id === id);
+  if (p) return cssPattern(p);
   const g = gradients.find((x) => x.id === id);
   if (!g) return null;
   const at = (o: string) => (o.endsWith("%") ? o : `${Number(o) * 100}%`);
   return `linear-gradient(90deg, ${g.stops.map((s) => `${s.color} ${at(s.offset)}`).join(", ")})`;
+}
+
+/**
+ * A pattern for the small swatch on the fill / stroke buttons: stripes or dots in CSS, at a fixed
+ * small scale (the swatch is a few pixels wide, so the pattern's own gap would show one line).
+ */
+function cssPattern(p: PatternDef): string {
+  const bg = p.background ?? "transparent";
+  if (p.type === "dots") return `radial-gradient(${p.color} 30%, transparent 35%) 0 0 / 4px 4px, ${bg}`;
+  // CSS angles start at the top, SVG's at the right: a level SVG line is CSS 0deg stripes.
+  const stripes = (deg: number) => `repeating-linear-gradient(${deg}deg, ${p.color} 0 1px, transparent 1px 3px)`;
+  const lines = [stripes(p.angle)];
+  if (p.type !== "lines") lines.push(stripes(p.angle + 90));
+  return `${lines.join(", ")}, ${bg}`;
 }
 
 /** New box when dragging a resize handle by (dx, dy). Size never goes below 1. */
