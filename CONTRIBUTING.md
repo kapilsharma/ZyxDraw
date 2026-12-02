@@ -25,9 +25,9 @@ Or put that path on the first line of a git-ignored file named `.obsidian-plugin
 
 Layout:
 
-- The Zyxd language (parser, resolve, layout, SVG, edits, JSON Canvas) is the npm package [`@zoeynyxx/zyxdraw`](https://github.com/ZoeyNyxx/ZyxDraw), pinned in `package.json` and bundled into `main.js`. Language changes and their tests go there. The plugin imports only its two entry points, `@zoeynyxx/zyxdraw` and `@zoeynyxx/zyxdraw/edit`.
+- The Zyxd language (parser, resolve, layout, SVG, edits, JSON Canvas) is the npm package [`@zoeynyxx/zyxd`](https://github.com/ZoeyNyxx/zyxd), pinned in `package.json` and bundled into `main.js`. Language changes and their tests go there. The plugin imports only its two entry points, `@zoeynyxx/zyxd` and `@zoeynyxx/zyxd/edit`.
 - `src/plugin/`: Obsidian views, drawing editor, commands, export, embeds, settings.
-- `tests/`: Vitest. `tests/plugin/` tests the plugin, `tests/docs/` runs every example in the guide for AI assistants, and `tests/library/` checks the ready-made libraries.
+- `tests/`: Vitest. `tests/plugin/` tests the plugin, and `tests/library/` checks the ready-made libraries. The language docs and their tests are in the package repo.
 
 ### Release
 

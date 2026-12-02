@@ -5,8 +5,8 @@
  * after each compile. Right-click a row for the layer right-click menu (issue #12).
  */
 import { Menu, setIcon } from "obsidian";
-import { type CompileResult } from "@zoeynyxx/zyxdraw";
-import { layerTree, type DropPlace, type LayerNode } from "@zoeynyxx/zyxdraw/edit";
+import { type CompileResult } from "@zoeynyxx/zyxd";
+import { layerTree, type DropPlace, type LayerNode } from "@zoeynyxx/zyxd/edit";
 import type { PanelView } from "./panels";
 
 export interface LayersHost {

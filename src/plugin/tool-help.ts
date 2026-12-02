@@ -6,7 +6,7 @@
  */
 
 /** The tools of the drawing area, in toolbar order. */
-export const TOOLS = ["select", "hand", "line", "polygon", "pen", "curve"] as const;
+export const TOOLS = ["select", "hand", "rect", "circle", "line", "polygon", "pen", "curve"] as const;
 export type Tool = (typeof TOOLS)[number];
 
 /** One action of a tool: what to do, and what it does. */
@@ -35,8 +35,8 @@ export interface ToolHelp {
 /** Where the full help is: the editing guide, section "Editing in the drawing area". */
 export const DOCS_URL = "https://github.com/kapilsharma/ZyxDraw/blob/main/docs/editing.md#editing-in-the-drawing-area";
 
-/** The guide to drawing and editing paths, for the pen and curve tools. */
-export const PATHS_DOCS_URL = "https://github.com/kapilsharma/ZyxDraw/blob/main/docs/paths.md";
+/** The guide to drawing and editing paths, for the pen and curve tools. It lives with the language docs. */
+export const PATHS_DOCS_URL = "https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md";
 
 /** Where the full help for `tool` is. */
 export function docsUrl(tool: Tool): string {
@@ -73,6 +73,34 @@ export const TOOL_HELP: Record<Tool, ToolHelp> = {
       { how: "Hold Space", does: "Use the hand with any tool, then go back to it" },
       { how: "Ctrl + mouse wheel", does: "Zoom in and out" },
       { how: "V", does: "Back to Select" },
+    ],
+  },
+  rect: {
+    name: "Rectangle",
+    key: "R",
+    tooltip: "Draw a rectangle (R): drag from corner to corner, or click both corners. Shift: square",
+    hint: "Drag, or click both corners · Shift: square · Esc: stop",
+    about: "Draw a rectangle.",
+    steps: [
+      { how: "Drag", does: "Draw a rectangle from the corner where you press to the corner where you let go" },
+      { how: "Click, then click", does: "Place one corner, then the opposite corner" },
+      { how: "Shift", does: "Make it a square" },
+      { how: "Alt", does: "Place freely, off the grid (when the grid is shown)" },
+      { how: "Esc", does: "Drop the first corner. Press again to leave the tool" },
+    ],
+  },
+  circle: {
+    name: "Ellipse and circle",
+    key: "O",
+    tooltip: "Draw an ellipse or circle (O): drag from corner to corner, or click both corners. Shift: circle",
+    hint: "Drag, or click both corners · Shift: circle · Esc: stop",
+    about: "Draw an ellipse that fills the box you drag. Hold Shift for a circle. A box that comes out square also gives a circle.",
+    steps: [
+      { how: "Drag", does: "Draw an ellipse in the box from where you press to where you let go" },
+      { how: "Click, then click", does: "Place one corner of the box, then the opposite corner" },
+      { how: "Shift", does: "Make it a circle" },
+      { how: "Alt", does: "Place freely, off the grid (when the grid is shown)" },
+      { how: "Esc", does: "Drop the first corner. Press again to leave the tool" },
     ],
   },
   line: {

@@ -1,4 +1,4 @@
-import type { FontSpec, TextMeasurer } from "@zoeynyxx/zyxdraw";
+import type { FontSpec, TextMeasurer } from "@zoeynyxx/zyxd";
 
 /** Measures text with the real font through a hidden canvas (plugin only, needs the DOM). */
 export function createCanvasMeasurer(): TextMeasurer {

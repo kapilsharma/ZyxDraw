@@ -1,5 +1,5 @@
 import { App, TFile } from "obsidian";
-import { compileWithImports, type CompileResult, type ReadFile, type TextMeasurer } from "@zoeynyxx/zyxdraw";
+import { compileWithImports, type CompileResult, type ReadFile, type TextMeasurer } from "@zoeynyxx/zyxd";
 
 /** Reads libraries (`.zyxdl`) from the vault. */
 export function vaultReader(app: App): ReadFile {

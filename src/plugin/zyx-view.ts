@@ -11,7 +11,7 @@ import {
   type Scene,
   type SourceRange,
   type TextMeasurer,
-} from "@zoeynyxx/zyxdraw";
+} from "@zoeynyxx/zyxd";
 import {
   applyEdits,
   brokenReferences,
@@ -30,7 +30,7 @@ import {
   type PathStep,
   type DefinitionLink,
   type EditResult,
-} from "@zoeynyxx/zyxdraw/edit";
+} from "@zoeynyxx/zyxd/edit";
 import { definitionAtCursor, definitionLinks } from "./navigate";
 import { DrawingEditor } from "./drawing";
 import { layerToggles, layerTracking, setLayers } from "./layers";
