@@ -25,8 +25,9 @@ Or put that path on the first line of a git-ignored file named `.obsidian-plugin
 
 Layout:
 
-- The Zyxd language (parser, resolve, layout, SVG, edits, JSON Canvas) is the npm package [`@zoeynyxx/zyxd`](https://github.com/ZoeyNyxx/zyxd), pinned in `package.json` and bundled into `main.js`. Language changes and their tests go there. The plugin imports only its two entry points, `@zoeynyxx/zyxd` and `@zoeynyxx/zyxd/edit`.
-- `src/plugin/`: Obsidian views, drawing editor, commands, export, embeds, settings.
+- The Zyxd language (parser, resolve, layout, SVG, edits, JSON Canvas) is the npm package [`@zoeynyxx/zyxd`](https://github.com/ZoeyNyxx/zyxd), pinned in `package.json` and bundled into `main.js`. Language changes and their tests go there. The plugin imports its three entry points: `@zoeynyxx/zyxd`, `@zoeynyxx/zyxd/edit`, and `@zoeynyxx/zyxd/editor` (the drawing area, the Attributes, Layers and Help, and the text editor's colors and suggestions, shared with the online demo).
+- `src/plugin/`: the Obsidian view and its panels, Obsidian's notices, menus and icons for the editor (`ui.ts`), commands, export, embeds, settings.
+- `styles.css` is built: `npm run build` writes it from the package's editor CSS and the plugin's own rules in `src/styles/plugin.css`. Edit `src/styles/plugin.css`, never `styles.css`, and commit both after a build.
 - `tests/`: Vitest. `tests/plugin/` tests the plugin, and `tests/library/` checks the ready-made libraries. The language docs and their tests are in the package repo.
 
 ### Release

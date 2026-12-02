@@ -1,30 +1,7 @@
 import { App, Notice, TFile, normalizePath } from "obsidian";
 import { toJsonCanvas, type CompileResult } from "@zoeynyxx/zyxd";
+import { svgToPng } from "@zoeynyxx/zyxd/editor";
 import type { ZyxSettings } from "./settings";
-
-/** Renders an SVG string to a PNG blob through a browser canvas (works on desktop and mobile). */
-export async function svgToPng(svg: string, scale: number, background: string | null): Promise<Blob> {
-  const width = Number(/<svg[^>]*\swidth="([\d.]+)"/.exec(svg)?.[1] ?? 400);
-  const height = Number(/<svg[^>]*\sheight="([\d.]+)"/.exec(svg)?.[1] ?? 300);
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await img.decode();
-
-  const canvas = createEl("canvas");
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
-  ctx.scale(scale, scale);
-  if (background) {
-    ctx.fillStyle = background;
-    ctx.fillRect(0, 0, width, height);
-  }
-  ctx.drawImage(img, 0, 0, width, height);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"),
-  );
-}
 
 /** Writes `<name>.<ext>` next to the drawing, replacing an earlier export. */
 export async function saveNextTo(app: App, file: TFile, ext: string, data: string | ArrayBuffer): Promise<TFile> {

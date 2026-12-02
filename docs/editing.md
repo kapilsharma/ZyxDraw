@@ -1,6 +1,6 @@
 # Using ZyxDraw in Obsidian
 
-To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.github.io/zyxd/). It has the left panel and the drawing; editing in the drawing area, libraries and everything below are in the plugin.
+To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.github.io/zyxd/). It has the left panel, the drawing area, the Attributes and the Layers and Help; libraries, drawings in notes, export to your vault and the settings are in the plugin.
 
 ## Getting started
 

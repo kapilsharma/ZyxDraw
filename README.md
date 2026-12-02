@@ -4,7 +4,7 @@
 
 **Drawing as text for Obsidian.** Type a few readable lines, or draw with the mouse. Both stay in step, and every drawing exports to plain SVG.
 
-**[Try it in your browser](https://zoeynyxx.github.io/zyxd/)** before you install: type on the left, and the drawing follows on the right. The demo shows the text side. Drawing and dragging with the mouse, libraries and drawings in your notes are in the plugin.
+**[Try it in your browser](https://zoeynyxx.github.io/zyxd/)** before you install: type on the left, or draw and drag on the right, and both stay in step. Libraries and drawings in your notes are in the plugin.
 
 <!--
   GIF goes here (about 10 seconds): text on the left, drawing on the right.

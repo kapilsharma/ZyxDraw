@@ -32,21 +32,16 @@ import {
   type EditResult,
 } from "@zoeynyxx/zyxd/edit";
 import { definitionAtCursor, definitionLinks } from "./navigate";
-import { DrawingEditor } from "./drawing";
 import { layerToggles, layerTracking, setLayers } from "./layers";
 import { LOGO_ICON } from "./logo";
-import { AttributesForm } from "./attributes";
-import { LayersView } from "./layer-panel";
-import { HelpView } from "./help-panel";
 import { ConfirmModal } from "./confirm";
 import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { compileInVault } from "./host";
-import { zyxLanguageSupport } from "./language";
-import { createCanvasMeasurer } from "./measure";
+import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
-import { renderDiagnostics } from "./svg";
 
 export const VIEW_TYPE_ZYX = "zyxdraw-view";
 
@@ -169,7 +164,7 @@ export class ZyxView extends TextFileView {
       pointSelected: (path, index) => this.followPoint(path, index),
       activeLayer: () => this.activeLayer,
       toolChanged: (tool) => this.helpView?.setTool(tool),
-    });
+    }, obsidianUi);
     this.bottomPanel = center.createDiv({ cls: "zyxdraw-bottom-panel" });
     this.attributes = new AttributesForm(this.bottomPanel, {
       current: () => this.current(),
@@ -177,7 +172,7 @@ export class ZyxView extends TextFileView {
       revealInSource: (path) => this.revealInSource(path),
       select: (path) => this.drawing?.select(path),
       highlightStep: (path, step) => this.drawing?.highlightStep(path, step),
-    });
+    }, obsidianUi);
     this.problemsEl = center.createDiv({ cls: "zyxdraw-problems" });
     this.rightPanel = this.contentEl.createDiv({ cls: "zyxdraw-right-panel" });
     this.addRightTabs(this.rightPanel);
@@ -194,8 +189,8 @@ export class ZyxView extends TextFileView {
       newLayer: () => this.editNow((t) => newLayer(t), (edit) => (this.activeLayer = edit.select ?? null)),
       delete: (path) => this.editChecked((t) => deleteShape(t, path), "Delete", "Delete anyway"),
       move: (path, place) => this.editChecked((t) => moveShapeTo(t, path, place), "Move", "Move anyway"),
-    });
-    this.helpView = new HelpView(this.rightPanel);
+    }, obsidianUi);
+    this.helpView = new HelpView(this.rightPanel, obsidianUi);
     this.addDrawingHotkeys();
     this.addSplitters(leftPanel, center);
     const refit = debounce(() => {

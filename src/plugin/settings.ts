@@ -35,7 +35,8 @@ export interface ZyxSettings {
   libraryFolder: string;
 }
 
-export type Guide = "grid" | "coordinates";
+/** The grid and the mouse coordinates of the drawing area (the type is the editor's, #66). */
+export type { Guide } from "@zoeynyxx/zyxd/editor";
 
 /** Tabs of the right panel, left to right (issue #42). */
 export const RIGHT_PANEL_TABS = ["layers", "help"] as const;

@@ -1,15 +1,13 @@
 import { Notice, Plugin, TFile, TFolder, addIcon } from "obsidian";
 import { ErrorLog, writeDebugReport } from "./debug";
 import { registerEmbeds } from "./embed";
-import { zyxCodeBlockHighlighting } from "./highlight";
+import { createCanvasMeasurer, mountSvg, renderDiagnostics, zyxCodeBlockHighlighting } from "@zoeynyxx/zyxd/editor";
 import { runExport, type ExportKind } from "./export";
 import { compileInVault } from "./host";
 import { LOGO_ICON, logoIconContent } from "./logo";
-import { createCanvasMeasurer } from "./measure";
 import { libraryTemplate } from "./library-template";
 import { DRAWING, LIBRARY, NewDrawingModal } from "./new-drawing";
 import { DEFAULT_SETTINGS, ZyxSettingTab, type Guide, type ViewMode, type ZyxSettings } from "./settings";
-import { mountSvg, renderDiagnostics } from "./svg";
 import { VIEW_TYPE_ZYX, ZyxView } from "./zyx-view";
 
 const EXTENSION = "zyxd";
