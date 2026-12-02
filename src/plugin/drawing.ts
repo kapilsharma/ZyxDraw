@@ -97,7 +97,7 @@ export interface DrawingHost {
 type Handle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 /** Tools that draw a new shape with clicks. */
 const DRAWING_TOOLS: Tool[] = ["rect", "circle", "polygon", "line", "pen", "curve"];
-/** Tools that draw with one drag, or two clicks: line, rectangle and circle (issue #46). */
+/** Tools that draw with one drag, or two clicks: line, rectangle, ellipse or circle (issues #46, #58). */
 const DRAG_TOOLS: Tool[] = ["rect", "circle", "line"];
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -187,8 +187,8 @@ export class DrawingEditor {
   /** Polygon tool: the points placed so far (frame coordinates), and the mouse. */
   private draft: { points: { x: number; y: number }[]; mouse: { x: number; y: number } | null } | null = null;
   /**
-   * Line, rectangle and circle tools: the first point once placed (`pressed`: the button is
-   * still down, so release finishes). For a circle it is the center.
+   * Line, rectangle and ellipse tools: the first point once placed (`pressed`: the button is
+   * still down, so release finishes).
    */
   private dragDraft: { start: { x: number; y: number } | null; mouse: { x: number; y: number } | null; pressed: boolean } | null = null;
   /**
@@ -421,17 +421,17 @@ export class DrawingEditor {
     d.points.forEach((p, i) => add("circle", { cx: p.x, cy: p.y, r: i === 0 ? r * 1.5 : r }, i === 0 ? `zyxdraw-point is-first${closing ? " is-selected" : ""}` : "zyxdraw-point"));
   }
 
-  // ---- line, rectangle and circle tools ------------------------------------------------------
+  // ---- line, rectangle and ellipse tools ------------------------------------------------------
 
   /**
    * The second point of a drag tool: the mouse. With `Shift`: a line keeps to 45 degree steps,
-   * a rectangle is a square. A circle is round already.
+   * a rectangle becomes a square, an ellipse a circle (issue #58).
    */
   private dragEnd(e: { clientX: number; clientY: number; altKey: boolean; shiftKey: boolean }): { x: number; y: number } | null {
     const p = this.draftPoint(e);
     const s = this.dragDraft?.start;
     if (!p || !s || !e.shiftKey) return p;
-    if (this.tool === "rect") {
+    if (this.tool === "rect" || this.tool === "circle") {
       const side = Math.max(Math.abs(p.x - s.x), Math.abs(p.y - s.y));
       return { x: s.x + Math.sign(p.x - s.x || 1) * side, y: s.y + Math.sign(p.y - s.y || 1) * side };
     }
@@ -446,7 +446,7 @@ export class DrawingEditor {
     if (!d) return;
     e.preventDefault();
     if (d.start) {
-      // Second click: the other end, corner, or the circle's edge.
+      // Second click: the other end, or the opposite corner.
       const p = this.dragEnd(e);
       if (p) this.finishDragTool(d.start, p);
       return;
@@ -470,19 +470,15 @@ export class DrawingEditor {
     if (d.start && p && this.screenDistance(d.start, p) > 4) this.finishDragTool(d.start, p);
   }
 
-  /**
-   * The box of the rectangle or circle drawn from `a` to `b`: a rectangle from corner to
-   * corner, a circle from its center to its edge.
-   */
+  /** The box drawn from corner `a` to the opposite corner `b`. */
   private dragBox(a: { x: number; y: number }, b: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
-    if (this.tool === "circle") {
-      const r = Math.hypot(b.x - a.x, b.y - a.y);
-      return { x: a.x - r, y: a.y - r, w: 2 * r, h: 2 * r };
-    }
     return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
   }
 
-  /** Adds the line, rectangle or circle to the text and goes back to the select tool. */
+  /**
+   * Adds the line, rectangle, ellipse or circle to the text and goes back to the select tool.
+   * The circle tool writes an ellipse, or a circle when the box is square (`Shift`, or the grid).
+   */
   private finishDragTool(a: { x: number; y: number }, b: { x: number; y: number }): void {
     const tool = this.tool;
     if (tool === "line") {
@@ -496,7 +492,8 @@ export class DrawingEditor {
     // Too thin to see: keep waiting for a better second point.
     if (Math.min(box.w, box.h) * this.pxPerUnit() < 2) return;
     this.setTool("select");
-    this.runInsert((t) => insertShape(t, tool, box, { defaultUnit: this.host.defaultUnit() }));
+    const type = tool === "rect" ? "rect" : Math.round(box.w) === Math.round(box.h) ? "circle" : "ellipse";
+    this.runInsert((t) => insertShape(t, type, box, { defaultUnit: this.host.defaultUnit() }));
   }
 
   private renderDragDraft(): void {
@@ -508,7 +505,7 @@ export class DrawingEditor {
     if (this.tool === "line") layer.add("line", { x1: d.start.x, y1: d.start.y, x2: end.x, y2: end.y }, "zyxdraw-draft-shape");
     else {
       const box = this.dragBox(d.start, end);
-      if (this.tool === "circle") layer.add("circle", { cx: d.start.x, cy: d.start.y, r: box.w / 2 }, "zyxdraw-draft-shape");
+      if (this.tool === "circle") layer.add("ellipse", { cx: box.x + box.w / 2, cy: box.y + box.h / 2, rx: box.w / 2, ry: box.h / 2 }, "zyxdraw-draft-shape");
       else layer.add("rect", { x: box.x, y: box.y, width: box.w, height: box.h }, "zyxdraw-draft-shape");
     }
     layer.add("circle", { cx: d.start.x, cy: d.start.y, r: layer.r }, "zyxdraw-point");

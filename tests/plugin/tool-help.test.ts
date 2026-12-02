@@ -52,7 +52,13 @@ describe("tool help", () => {
     expect(TOOL_HELP.rect.key).toBe("R");
     expect(TOOL_HELP.circle.key).toBe("O");
     expect(TOOL_HELP.rect.steps.map((s) => s.how)).toEqual(expect.arrayContaining(["Drag", "Click, then click", "Shift"]));
-    expect(TOOL_HELP.circle.steps.map((s) => s.how)).toEqual(expect.arrayContaining(["Drag", "Click, then click"]));
+    expect(TOOL_HELP.circle.steps.map((s) => s.how)).toEqual(expect.arrayContaining(["Drag", "Click, then click", "Shift"]));
+  });
+
+  it("draws an ellipse with the circle tool, and a circle with Shift or a square box (issue #58)", () => {
+    expect(TOOL_HELP.circle.hint).toContain("Shift: circle");
+    expect(TOOL_HELP.rect.hint).toContain("Shift: square");
+    expect(drawing).toMatch(/Math\.round\(box\.w\) === Math\.round\(box\.h\) \? "circle" : "ellipse"/);
   });
 
   it("tells how to make a curve and take back a point with the pen (issue #33)", () => {
