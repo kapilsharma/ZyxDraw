@@ -1169,6 +1169,18 @@ body.zyxdraw-resizing-y * {
   font-family: var(--font-monospace);
 }
 
+/* "Copy problems" (#72): small, at the top right of the list; stays in view while it scrolls. */
+.zyxdraw-problems-copy {
+  position: sticky;
+  top: var(--size-2-2);
+  float: right;
+  z-index: 1;
+  margin: var(--size-2-2) var(--size-4-2) 0 var(--size-4-2);
+  padding: var(--size-2-1) var(--size-4-2);
+  height: auto;
+  font-size: var(--font-ui-smaller);
+}
+
 /* "New ZyxDraw drawing" dialog: name field with the extension after it. */
 .zyxdraw-new-drawing-name {
   display: flex;

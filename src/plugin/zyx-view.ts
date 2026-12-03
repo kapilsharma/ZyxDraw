@@ -39,7 +39,8 @@ import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settin
 import { createSplitter } from "./splitter";
 import { toUnderlines } from "./lint";
 import { compileInVault } from "./host";
-import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { copyProblems, renderProblems } from "./problems";
+import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
 import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
@@ -627,7 +628,17 @@ export class ZyxView extends TextFileView {
     // A deleted or renamed layer is no longer active.
     if (this.activeLayer && !findShape(result.scene, this.activeLayer)?.layer) this.activeLayer = null;
     this.layersView?.refresh();
-    renderDiagnostics(this.problemsEl, source, result.diagnostics, (offset) => this.revealOffset(offset));
+    renderProblems(this.problemsEl, this.file?.name ?? "drawing.zyxd", source, result.diagnostics, (offset) => this.revealOffset(offset));
+  }
+
+  /** The command **Copy problems** (#72): the problems of the text as it is now. */
+  copyProblems(): void {
+    const now = this.current();
+    if (!now) {
+      new Notice("ZyxDraw: the drawing is still being checked. Try again in a moment.");
+      return;
+    }
+    copyProblems(this.file?.name ?? "drawing.zyxd", now.source, now.result.diagnostics);
   }
 
   // ---- editor -----------------------------------------------------------------------------

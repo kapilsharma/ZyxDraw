@@ -1,9 +1,10 @@
 import { Notice, Plugin, TFile, TFolder, addIcon } from "obsidian";
 import { ErrorLog, writeDebugReport } from "./debug";
 import { registerEmbeds } from "./embed";
-import { createCanvasMeasurer, mountSvg, renderDiagnostics, zyxCodeBlockHighlighting } from "@zoeynyxx/zyxd/editor";
+import { createCanvasMeasurer, mountSvg, zyxCodeBlockHighlighting } from "@zoeynyxx/zyxd/editor";
 import { runExport, type ExportKind } from "./export";
 import { compileInVault } from "./host";
+import { renderProblems } from "./problems";
 import { LOGO_ICON, logoIconContent } from "./logo";
 import { libraryTemplate } from "./library-template";
 import { DRAWING, LIBRARY, NewDrawingModal } from "./new-drawing";
@@ -83,7 +84,9 @@ export default class ZyxDrawPlugin extends Plugin {
       const result = await compileInVault(this.app, source, ctx.sourcePath, { measurer: createCanvasMeasurer(), libraryFolder: this.settings.libraryFolder });
       mountSvg(el.createDiv({ cls: "zyxdraw-block" }), result.svg);
       // Layout hints help while editing; a note shows only real problems (#69).
-      renderDiagnostics(el.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics.filter((d) => d.severity !== "hint"));
+      // Line numbers count from the block's first line, so the name says it is a block (#72).
+      const blockName = `${ctx.sourcePath.split("/").pop()?.replace(/\.md$/, "") ?? "note"} (zyxd block)`;
+      renderProblems(el.createDiv({ cls: "zyxdraw-problems" }), blockName, source, result.diagnostics.filter((d) => d.severity !== "hint"));
     });
 
     // ![[diagram.zyxd]] embeds in notes.
@@ -92,6 +95,19 @@ export default class ZyxDrawPlugin extends Plugin {
     this.addRibbonIcon(LOGO_ICON, "New ZyxDraw drawing", () => this.createDrawing());
     this.addCommand({ id: "new-drawing", name: "New drawing", icon: LOGO_ICON, callback: () => this.createDrawing() });
     this.addCommand({ id: "new-library", name: "New library", icon: LOGO_ICON, callback: () => this.createLibrary() });
+
+    // The problems of the open drawing as text, to paste to an AI (#72).
+    this.addCommand({
+      id: "copy-problems",
+      name: "Copy problems",
+      icon: "copy",
+      checkCallback: (checking) => {
+        const view = this.app.workspace.getActiveViewOfType(ZyxView);
+        if (!view) return false;
+        if (!checking) view.copyProblems();
+        return true;
+      },
+    });
 
     this.addCommand({
       id: "go-to-definition",
