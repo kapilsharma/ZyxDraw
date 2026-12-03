@@ -1,0 +1,104 @@
+# Swiggy-style food delivery: high-level architecture
+canvas(width=1400, height=1000, background=white)
+
+# Clients
+cust is rect(x=40, y=30, width=300, height=60, fill="#dbeafe", stroke="#1e3a8a", stroke-width=2)
+cust_t is text("Customer app and web", x=190, y=65, align=middle)
+rest is rect(x=380, y=30, width=300, height=60, fill="#dbeafe", stroke="#1e3a8a", stroke-width=2)
+rest_t is text("Restaurant partner app", x=530, y=65, align=middle)
+rider is rect(x=720, y=30, width=300, height=60, fill="#dbeafe", stroke="#1e3a8a", stroke-width=2)
+rider_t is text("Delivery partner app", x=870, y=65, align=middle)
+admin is rect(x=1060, y=30, width=300, height=60, fill="#dbeafe", stroke="#1e3a8a", stroke-width=2)
+admin_t is text("Admin console", x=1210, y=65, align=middle)
+
+# Edge and gateway
+edge is rect(x=40, y=120, width=1320, height=50, fill="#e0e7ff", stroke="#3730a3", stroke-width=2)
+edge_t is text("CDN and DNS with geo routing", x=700, y=150, align=middle)
+gw is rect(x=40, y=200, width=1320, height=50, fill="#e0e7ff", stroke="#3730a3", stroke-width=2)
+gw_t is text("API gateway: auth, rate limits, routing", x=700, y=230, align=middle)
+
+# Core services (row 1)
+auth is rect(x=40, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+auth_t is text("Auth service", x=135, y=330, align=middle)
+catalog is rect(x=245, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+catalog_t is text("Restaurant and menu", x=340, y=330, align=middle)
+search is rect(x=450, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+search_t is text("Search service", x=545, y=330, align=middle)
+cart is rect(x=655, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+cart_t is text("Cart and pricing", x=750, y=330, align=middle)
+order is rect(x=860, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+order_t is text("Order service", x=955, y=330, align=middle)
+pay is rect(x=1065, y=290, width=190, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+pay_t is text("Payment service", x=1160, y=330, align=middle)
+
+# Core services (row 2)
+dispatch is rect(x=40, y=400, width=240, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+dispatch_t is text("Dispatch and matching", x=160, y=435, align=middle)
+track is rect(x=300, y=400, width=240, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+track_t is text("Live tracking", x=420, y=435, align=middle)
+eta is rect(x=560, y=400, width=240, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+eta_t is text("ETA and ML service", x=680, y=435, align=middle)
+notify is rect(x=820, y=400, width=240, height=70, fill="#dcfce7", stroke="#166534", stroke-width=2)
+notify_t is text("Notification service", x=940, y=435, align=middle)
+
+# Event bus
+bus is rect(x=40, y=510, width=1320, height=50, fill="#fef9c3", stroke="#854d0e", stroke-width=2)
+bus_t is text("Kafka event bus", x=700, y=540, align=middle)
+
+# Data stores
+orderdb is rect(x=40, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+orderdb_t is text("Orders DB", x=125, y=645, align=middle)
+catdb is rect(x=220, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+catdb_t is text("Catalog DB", x=305, y=645, align=middle)
+es is rect(x=400, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+es_t is text("Search index", x=485, y=645, align=middle)
+redis is rect(x=580, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+redis_t is text("Redis cache", x=665, y=645, align=middle)
+geo is rect(x=760, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+geo_t is text("Geo index", x=845, y=645, align=middle)
+blob is rect(x=940, y=600, width=170, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+blob_t is text("Object store", x=1025, y=645, align=middle)
+dw is rect(x=1120, y=600, width=240, height=80, fill="#f3e8ff", stroke="#6b21a8", stroke-width=2)
+dw_t is text("Data warehouse", x=1240, y=645, align=middle)
+
+# External systems
+xpay is rect(x=40, y=740, width=340, height=70, fill="#f1f5f9", stroke="#475569", stroke-width=2, stroke-dasharray=6)
+xpay_t is text("Payment gateway", x=210, y=775, align=middle)
+xmap is rect(x=420, y=740, width=340, height=70, fill="#f1f5f9", stroke="#475569", stroke-width=2, stroke-dasharray=6)
+xmap_t is text("Maps and routing", x=590, y=775, align=middle)
+xmsg is rect(x=800, y=740, width=340, height=70, fill="#f1f5f9", stroke="#475569", stroke-width=2, stroke-dasharray=6)
+xmsg_t is text("SMS, push, email", x=970, y=775, align=middle)
+
+# Client to edge to gateway
+l1 is line(from=cust, to=edge, arrow=end)
+l2 is line(from=rest, to=edge, arrow=end)
+l3 is line(from=rider, to=edge, arrow=end)
+l4 is line(from=admin, to=edge, arrow=end)
+l5 is line(from=edge, to=gw, arrow=end)
+
+# Gateway to services
+l6 is line(from=gw, to=auth, arrow=end)
+l7 is line(from=gw, to=catalog, arrow=end)
+l8 is line(from=gw, to=cart, arrow=end)
+l9 is line(from=gw, to=order, arrow=end)
+l10 is line(from=gw, to=track, arrow=end)
+
+# Service to data and external
+l11 is line(from=search, to=es, arrow=end)
+l12 is line(from=catalog, to=catdb, arrow=end)
+l13 is line(from=cart, to=redis, arrow=end)
+l14 is line(from=order, to=orderdb, arrow=end)
+l15 is line(from=order, to=pay, arrow=end)
+l16 is line(from=pay, to=xpay, arrow=end)
+l17 is line(from=dispatch, to=geo, arrow=end)
+l18 is line(from=eta, to=xmap, arrow=end)
+l19 is line(from=notify, to=xmsg, arrow=end)
+l20 is line(from=track, to=redis, arrow=end)
+
+# Event bus
+l21 is line(from=order, to=bus, arrow=end, label="order events")
+l22 is line(from=catalog, to=bus, arrow=end, label="menu updates")
+l23 is line(from=bus, to=dispatch, arrow=end)
+l24 is line(from=bus, to=notify, arrow=end)
+l25 is line(from=bus, to=search, arrow=end)
+l26 is line(from=bus, to=dw, arrow=end)

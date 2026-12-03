@@ -75,7 +75,7 @@ Zyxd is new, so AI assistants don't know it yet. Give yours the [Zyxd guide for 
 
 If your assistant can't open web links, paste the guide's text in instead.
 
-Paste the answer into a `.zyxd` file and the drawing appears. Then drag shapes into place, or ask for changes ("make the database green", "put the API below the web app"). If something is wrong, the problems are listed under the drawing with their line. Copy them back to the assistant to fix.
+Paste the answer into a `.zyxd` file and the drawing appears. Then drag shapes into place, or ask for changes ("make the database green", "put the API below the web app"). If something is wrong, the problems are listed under the drawing with their line. Click **Copy problems** above the list (or run the command **ZyxDraw: Copy problems**) and paste them back to the assistant to fix. They come one per line, like `login.zyxd:3:8: error ZYX112: ...`, the same as the `zyxd check` command, which the guide teaches the assistant to read.
 
 An AI agent that can run commands can check its own drawing before it answers: `npx @zoeynyxx/zyxd check drawing.zyxd` lists every problem with its line and column, and `render` writes the SVG. See the [Zyxd package on npm](https://www.npmjs.com/package/@zoeynyxx/zyxd).
 
@@ -116,7 +116,7 @@ To install by hand instead, download `main.js`, `manifest.json` and `styles.css`
 
 ## Privacy
 
-ZyxDraw works offline and sends nothing anywhere. It uses the clipboard only when you copy, cut or paste shapes, or choose **Copy as SVG / PNG**. It never lists the files of your vault: it opens the drawings you open, the libraries they import (by name, in their own folder or the library folder), and, when you create a file, looks only in the folder it goes into.
+ZyxDraw works offline and sends nothing anywhere. It uses the clipboard only when you copy, cut or paste shapes, or choose **Copy as SVG / PNG** or **Copy problems**. It never lists the files of your vault: it opens the drawings you open, the libraries they import (by name, in their own folder or the library folder), and, when you create a file, looks only in the folder it goes into.
 
 ## Contributing
 

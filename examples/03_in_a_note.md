@@ -16,5 +16,7 @@ line(from=a, to=b, arrow=end)
 A drawing with a mistake, to see how errors look:
 
 ```zyxd
-a is rect(x=20, y=20, width=abc, height=40)
+a is rect(x=20, y=20, width=a100, height=40)
 ```
+03_in_a_note (zyxd block):1:29: error ZYX106: `width` must be a number, not `a100`
+1 error, 0 warnings

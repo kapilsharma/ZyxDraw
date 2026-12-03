@@ -7,8 +7,9 @@
  */
 import { MarkdownRenderChild, TFile } from "obsidian";
 import { compileInVault } from "./host";
+import { renderProblems } from "./problems";
 import type ZyxDrawPlugin from "./main";
-import { createCanvasMeasurer, mountSvg, renderDiagnostics } from "@zoeynyxx/zyxd/editor";
+import { createCanvasMeasurer, mountSvg } from "@zoeynyxx/zyxd/editor";
 
 const MAX_RERENDERS = 3;
 
@@ -69,7 +70,7 @@ class EmbedChild extends MarkdownRenderChild {
     this.containerEl.addClass("zyxdraw-embed");
     mountSvg(this.containerEl.createDiv({ cls: "zyxdraw-block" }), result.svg);
     // Layout hints help while editing; a note shows only real problems (#69).
-    renderDiagnostics(this.containerEl.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics.filter((d) => d.severity !== "hint"));
+    renderProblems(this.containerEl.createDiv({ cls: "zyxdraw-problems" }), this.file.name, source, result.diagnostics.filter((d) => d.severity !== "hint"));
     this.rendering = false;
   }
 }
