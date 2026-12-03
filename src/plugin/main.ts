@@ -82,7 +82,8 @@ export default class ZyxDrawPlugin extends Plugin {
     this.registerMarkdownCodeBlockProcessor(EXTENSION, async (source, el, ctx) => {
       const result = await compileInVault(this.app, source, ctx.sourcePath, { measurer: createCanvasMeasurer(), libraryFolder: this.settings.libraryFolder });
       mountSvg(el.createDiv({ cls: "zyxdraw-block" }), result.svg);
-      renderDiagnostics(el.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics);
+      // Layout hints help while editing; a note shows only real problems (#69).
+      renderDiagnostics(el.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics.filter((d) => d.severity !== "hint"));
     });
 
     // ![[diagram.zyxd]] embeds in notes.

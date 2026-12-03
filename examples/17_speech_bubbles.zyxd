@@ -16,8 +16,8 @@ person is shape(color=steelblue):
 panel1 is group(x=20, y=20):
   back is rect(width=260, height=320, style=frame)
   when is caption(label="Monday, 9 am", x=10, y=10, width=130, height=34)
-  ana is person(x=40, y=220, color=#e07a5f)
-  ben is person(x=180, y=220)
+  Zoey is person(x=40, y=220, color=#e07a5f)
+  Lyra is person(x=180, y=220)
   ask is say(label="Coffee?", x=20, y=70, width=110, height=56, tip-x=-17, tip-y=98)
   yes is think(label="Finally!", x=130, y=110, width=110, height=60, tip-x=18, tip-y=65)
 
@@ -25,15 +25,15 @@ panel1 is group(x=20, y=20):
 panel2 is group(x=300, y=20):
   back is rect(width=260, height=320, style=frame)
   boom is shout(label="BUILD FAILED!", x=34, y=12, width=192, height=106, text-size=17)
-  ana is person(x=40, y=220, color=#e07a5f)
-  ben is person(x=180, y=220)
+  Zoey is person(x=40, y=220, color=#e07a5f)
+  Lyra is person(x=180, y=220)
   aside is whisper(label="not again...", x=110, y=140, width=120, height=44, tip-x=30, tip-y=50)
 
 # ---- Panel 3: the fix ----
 panel3 is group(x=580, y=20):
   back is rect(width=260, height=320, style=frame)
-  ana is person(x=30, y=220, color=#e07a5f)
-  ben is person(x=190, y=220)
+  Zoey is person(x=30, y=220, color=#e07a5f)
+  Lyra is person(x=190, y=220)
   later is caption(label="Ten minutes later", x=10, y=10, width=150, height=34)
   found is say(label="Found it: a typo.", x=20, y=150, width=150, height=50, tip-x=105, tip-y=47)
   coffee is say(label="Coffee now?", x=85, y=236, width=100, height=40, tip-x=-66, tip-y=-8)

@@ -68,7 +68,8 @@ class EmbedChild extends MarkdownRenderChild {
     this.containerEl.empty();
     this.containerEl.addClass("zyxdraw-embed");
     mountSvg(this.containerEl.createDiv({ cls: "zyxdraw-block" }), result.svg);
-    renderDiagnostics(this.containerEl.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics);
+    // Layout hints help while editing; a note shows only real problems (#69).
+    renderDiagnostics(this.containerEl.createDiv({ cls: "zyxdraw-problems" }), source, result.diagnostics.filter((d) => d.severity !== "hint"));
     this.rendering = false;
   }
 }

@@ -35,7 +35,8 @@ interface Entry {
 const index = JSON.parse(readFileSync(join(ROOT, "index.json"), "utf8")) as { format: number; libraries: Entry[] };
 
 const opts = (path: string) => ({ path, libraryFolder: FOLDER, libraries });
-const problems = (r: ReturnType<typeof compile>) => r.diagnostics.map((d) => `${d.code} ${d.message}`);
+// Layout hints are left out: these test drawings stack previews past the canvas on purpose.
+const problems = (r: ReturnType<typeof compile>) => r.diagnostics.filter((d) => d.severity !== "hint").map((d) => `${d.code} ${d.message}`);
 
 describe("example libraries", () => {
   it("has at least one library", () => {
