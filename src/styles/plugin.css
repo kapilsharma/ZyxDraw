@@ -393,6 +393,12 @@ body.zyxdraw-resizing-y * {
   border-left-color: var(--text-warning);
 }
 
+/* Layout hints (#69, package #9): likely mistakes, never errors. Faint, never red. */
+.zyxdraw-problem.is-hint {
+  border-left-color: var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
 .zyxdraw-problem.is-clickable {
   cursor: pointer;
 }

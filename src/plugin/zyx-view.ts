@@ -37,6 +37,7 @@ import { LOGO_ICON } from "./logo";
 import { ConfirmModal } from "./confirm";
 import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
+import { toUnderlines } from "./lint";
 import { compileInVault } from "./host";
 import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, renderDiagnostics, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
 import { obsidianUi } from "./ui";
@@ -708,13 +709,7 @@ export class ZyxView extends TextFileView {
   private async lint(view: EditorView): Promise<CmDiagnostic[]> {
     const source = view.state.doc.toString();
     const result = await this.compile(source);
-    const length = view.state.doc.length;
-    return result.diagnostics.map((d) => {
-      const from = Math.min(d.range.start, length);
-      let to = Math.min(d.range.end, length);
-      if (to <= from && from < length) to = from + 1;
-      return { from, to, severity: d.severity, message: `${d.message} (${d.code})`, source: "ZyxDraw" };
-    });
+    return toUnderlines(result.diagnostics, source, view.state.doc.length);
   }
 
   /** Applies a drawing edit as one transaction (one undo step). Dropped if the text moved on. */
