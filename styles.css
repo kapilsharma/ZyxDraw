@@ -749,6 +749,170 @@
   box-shadow: inset 0 0 0 2px var(--interactive-accent);
 }
 
+/* ---- Shapes (a host's Shapes tab, ZoeyNyxx/zyxd#17) ---- */
+.zyxdraw-shapes {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: var(--font-ui-small);
+}
+
+.zyxdraw-shapes-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.zyxdraw-shapes-actions:empty {
+  display: none;
+}
+
+.zyxdraw-shapes-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--size-2-1) 0 3.5em;
+}
+
+.zyxdraw-shapes-empty {
+  padding: var(--size-2-2) var(--size-4-2);
+  color: var(--text-muted);
+}
+
+.zyxdraw-shapes-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  width: 100%;
+  height: auto;
+  padding: 2px var(--size-4-1) 2px calc(var(--size-4-1) + var(--zyxdraw-shapes-depth, 0) * 14px);
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-normal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zyxdraw-shapes-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shapes-row.is-basic .zyxdraw-shapes-label {
+  font-weight: var(--font-semibold);
+}
+
+.zyxdraw-shapes-twisty {
+  display: flex;
+  flex: 0 0 auto;
+  width: 14px;
+  color: var(--text-muted);
+}
+
+.zyxdraw-shapes-twisty svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyxdraw-shapes-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zyxdraw-shapes-problems {
+  flex: 0 0 auto;
+  min-width: 1.4em;
+  border-radius: var(--radius-s);
+  background: var(--text-error);
+  color: var(--background-primary);
+  font-weight: var(--font-semibold);
+  text-align: center;
+}
+
+.zyxdraw-shapes-library {
+  padding-left: calc(var(--zyxdraw-shapes-depth, 0) * 14px);
+}
+
+.zyxdraw-shapes-section {
+  padding: var(--size-2-2) var(--size-4-2) 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.zyxdraw-shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--size-2-2);
+  padding: var(--size-2-2) var(--size-4-2);
+}
+
+.zyxdraw-shape-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-2-1);
+  height: auto;
+  padding: var(--size-2-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  box-shadow: none;
+  color: var(--text-normal);
+  font: inherit;
+  cursor: grab;
+}
+
+.zyxdraw-shape-tile:hover {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shape-tile:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+}
+
+.zyxdraw-shape-icon {
+  display: flex;
+  color: var(--text-muted);
+}
+
+/* The small drawing: on white, as the drawing area shows a drawing, in light and dark. */
+.zyxdraw-shape-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-s);
+  background: white;
+}
+
+.zyxdraw-shape-thumb.is-missing {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shape-thumb svg {
+  /* The viewBox keeps its proportions inside the box. */
+  width: 100%;
+  height: 100%;
+}
+
+.zyxdraw-shape-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+}
+
 /* ==== src/styles/plugin.css ==== */
 
 /* ZyxDraw's own CSS: the view, panels, splitters, text editor, notes and libraries. Editor colors
