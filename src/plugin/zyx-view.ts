@@ -1,4 +1,4 @@
-import { Notice, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
+import { Notice, Platform, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, drawSelection, hoverTooltip, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, toggleComment, undo } from "@codemirror/commands";
@@ -6,6 +6,7 @@ import { linter, lintGutter, type Diagnostic as CmDiagnostic } from "@codemirror
 import {
   Diagnostics,
   importCandidates,
+  LIBRARY_HELP,
   parse,
   type CompileResult,
   type Scene,
@@ -40,15 +41,13 @@ import { createSplitter } from "./splitter";
 import { toUnderlines } from "./lint";
 import { compileInVault } from "./host";
 import { copyProblems, renderProblems } from "./problems";
-import { AttributesForm, DrawingEditor, HelpView, LayersView, ShapesView, createCanvasMeasurer, zyxLanguageSupport, type ShapesLibrary } from "@zoeynyxx/zyxd/editor";
+import { AttributesForm, DrawingEditor, HelpView, LayersView, ShapesView, createCanvasMeasurer, zyxLanguageSupport, type ShapeRef, type ShapesLibrary } from "@zoeynyxx/zyxd/editor";
 import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
 
 export const VIEW_TYPE_ZYX = "zyxdraw-view";
 
-/** The library repo's README: how to get a library and where to put it (PDR-L13; ZyxDraw never downloads). */
-export const LIBRARY_HELP_URL = "https://github.com/ZoeyNyxx/zyxd-library#readme";
 
 /**
  * Cursor and selection colors from the Obsidian theme. Set as a CodeMirror theme because
@@ -125,6 +124,8 @@ export class ZyxView extends TextFileView {
   private readonly galleryHidden = new Set<string>();
   /** Library: the width the gallery's columns were fitted to. */
   private galleryWidth = 0;
+  /** A shape just added (#75), selected before its line is compiled: its line is shown once it is. */
+  private followPending: string | null = null;
   /** The text cursor is selecting a shape: do not move the cursor back to it. */
   private selectingFromText = false;
 
@@ -165,7 +166,7 @@ export class ZyxView extends TextFileView {
     this.leftPanel = this.contentEl.createDiv({ cls: "zyxdraw-left-panel" });
     this.addLeftTabs(this.leftPanel);
     this.shapesView = new ShapesView(this.leftPanel, {
-      pick: () => {}, // Adding the shape to the drawing: #75.
+      pick: (shape) => this.addShape(shape),
       openChanged: (open) => {
         this.plugin.settings.shapesOpen = open;
         void this.plugin.saveSettings();
@@ -194,6 +195,7 @@ export class ZyxView extends TextFileView {
       pointSelected: (path, index) => this.followPoint(path, index),
       activeLayer: () => this.activeLayer,
       toolChanged: (tool) => this.helpView?.setTool(tool),
+      dropShape: (shape, at) => this.addShape(shape, at),
     }, obsidianUi);
     this.bottomPanel = center.createDiv({ cls: "zyxdraw-bottom-panel" });
     this.attributes = new AttributesForm(this.bottomPanel, {
@@ -452,7 +454,7 @@ export class ZyxView extends TextFileView {
       b.addEventListener("click", action);
     };
     button("refresh-cw", "Refresh", "Read the library folder again, for libraries saved since", () => void this.plugin.refreshShapeLibraries());
-    button("external-link", "Get libraries", "How to get ready-made libraries (opens the library repo in your browser)", () => window.open(LIBRARY_HELP_URL));
+    button("external-link", "Get libraries", "How to get ready-made libraries (opens the library repo in your browser)", () => window.open(LIBRARY_HELP.url));
   }
 
   setLeftTab(tab: LeftPanelTab): void {
@@ -486,6 +488,26 @@ export class ZyxView extends TextFileView {
     void from.then((libraries) => {
       if (this.shapesFrom === from) this.shapesView?.setLibraries(libraries);
     });
+  }
+
+  /**
+   * A shape clicked in the Shapes tab, or dropped on the drawing area at `at` (#75): one text edit
+   * with its `import` line if needed, into the active layer; it is then selected, with its line
+   * shown in the text area and its Attributes in the bottom panel.
+   */
+  private addShape(ref: ShapeRef, at?: { x: number; y: number }): void {
+    if (this.isLibrary()) {
+      new Notice("ZyxDraw: shapes are added to drawings. Open a drawing (.zyxd) to add this one.");
+      return;
+    }
+    if (!this.current()) {
+      new Notice("ZyxDraw: the drawing is still being checked. Try again in a moment.");
+      return;
+    }
+    const shape = this.shapesView?.newShape(ref) ?? { shape: ref.shape, library: ref.library };
+    this.drawing?.addShape(shape, at);
+    // On phones the left panel lies over the drawing: close it to show the new shape.
+    if (!at && Platform.isPhone) this.setLeftPanelVisible(false);
   }
 
   /** The plugin read the library folder again (Refresh, or a new library folder). */
@@ -773,6 +795,7 @@ export class ZyxView extends TextFileView {
     // A deleted or renamed layer is no longer active.
     if (this.activeLayer && !findShape(result.scene, this.activeLayer)?.layer) this.activeLayer = null;
     this.layersView?.refresh();
+    if (this.followPending && this.drawing?.selection === this.followPending) this.followSelection(this.followPending);
     renderProblems(this.problemsEl, this.file?.name ?? "drawing.zyxd", source, result.diagnostics, (offset) => this.revealOffset(offset));
   }
 
@@ -865,7 +888,7 @@ export class ZyxView extends TextFileView {
   private async lint(view: EditorView): Promise<CmDiagnostic[]> {
     const source = view.state.doc.toString();
     const result = await this.compile(source);
-    return toUnderlines(result.diagnostics, source, view.state.doc.length);
+    return toUnderlines(result.diagnostics, source, view.state.doc.length, (url) => window.open(url));
   }
 
   /** Applies a drawing edit as one transaction (one undo step). Dropped if the text moved on. */
@@ -985,15 +1008,20 @@ export class ZyxView extends TextFileView {
   }
 
   /**
-   * Side by side: a shape selected in the drawing moves the text cursor to its statement and
-   * scrolls it into view. Focus stays in the drawing (keyboard nudging and Delete keep working);
+   * Whenever the text area shows (side by side, or text only after adding from the Shapes tab):
+   * a shape selected moves the text cursor to its statement and scrolls it into view. Focus stays in the drawing (keyboard nudging and Delete keep working);
    * the active line highlight shows where the cursor is.
    */
   private followSelection(path: string): void {
-    if (this.mode !== "split" || !this.editor) return;
+    this.followPending = null;
+    if (this.mode === "drawing" || !this.editor) return;
     const cur = this.current();
     const shape = cur && editableShape(cur.result.scene, path);
-    if (!shape) return;
+    if (!shape) {
+      // Just added (#75): its line isn't compiled yet. Show it once it is.
+      this.followPending = path;
+      return;
+    }
     const stmt = shape.source;
     const at = Math.min(stmt.nameRange?.start ?? stmt.keywordRange.start, this.editor.state.doc.length);
     this.editor.dispatch({

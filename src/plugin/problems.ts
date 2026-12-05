@@ -31,8 +31,9 @@ export function copyProblems(file: string, source: string, diagnostics: Diagnost
 }
 
 /**
- * The problem list with its **Copy problems** button. In a note, a click on the button must not
- * also reach the note (which would open the embed or the code block's text).
+ * The problem list with its **Copy problems** button, and a problem's help link ("How to get
+ * libraries", #76). In a note, a click on either must not also reach the note (which would open
+ * the embed or the code block's text).
  */
 export function renderProblems(
   container: HTMLElement,
@@ -42,6 +43,6 @@ export function renderProblems(
   onClick?: (offset: number) => void,
 ): void {
   renderDiagnostics(container, source, diagnostics, onClick, { file, onCopy: (text, count) => void copyText(text, count) });
-  const button = container.querySelector(".zyxdraw-problems-copy");
-  for (const type of ["click", "mousedown", "pointerdown"]) button?.addEventListener(type, (e) => e.stopPropagation());
+  const own = container.querySelectorAll(".zyxdraw-problems-copy, .zyxdraw-problem-help");
+  for (const el of Array.from(own)) for (const type of ["click", "mousedown", "pointerdown"]) el.addEventListener(type, (e) => e.stopPropagation());
 }

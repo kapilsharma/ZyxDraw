@@ -20,12 +20,12 @@ To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.g
 - **Go to definition:** `Ctrl` + click (`Cmd` on Mac) on a name in the text: a custom shape (opens its library in a new tab), a library name in an import, an imported or exported name, a shape in `right-of=`, `from=`, ..., a style, a clip or a gradient. Hold `Ctrl` to see what is clickable. Also the command **ZyxDraw: Go to definition** (for the name at the cursor).
 - **Hide shapes while you work:** click the eye next to a shape's line number in the text to hide it (it writes `display=none`); click again to show it. The lines of a hidden shape are faded. Hidden shapes keep their place, so shapes and lines attached to them do not move. See [Hiding shapes](language.md#hiding-shapes).
 - **Comment lines:** `Ctrl+/` (`Cmd+/` on Mac) comments or uncomments the selected lines in the text.
-- **Problems:** mistakes are underlined in the text and listed under the drawing; click one in the list to go to its line. Hover an underline to read it. When a name is misspelled, the message says which one you probably meant, and a **Use `name`** button writes it for you (one `Ctrl+Z` takes it back). **Hints** are faint, never red: likely layout mistakes that still draw, such as a text spilling out of its box, a shape outside the canvas, or a line running through a shape. Drawings shown in notes list only real problems, not hints. See [Problems](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#problems).
+- **Problems:** mistakes are underlined in the text and listed under the drawing; click one in the list to go to its line. Hover an underline to read it. When a name is misspelled, the message says which one you probably meant, and a **Use `name`** button writes it for you (one `Ctrl+Z` takes it back). **Hints** are faint, never red: likely layout mistakes that still draw, such as a text spilling out of its box, a shape outside the canvas, or a line running through a shape. Drawings shown in notes list only real problems, not hints. A library that isn't found lists where it looked, says where to move a file saved in the wrong folder, and links to **How to get libraries** (also a button when you hover the underline). See [Problems](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#problems).
 - **In notes:** a fenced code block with the language `zyxd`, or an embed `![[diagram.zyxd]]`, shows the drawing.
 
 ## The Shapes tab
 
-The **Shapes** tab in the left panel lists the shapes you can use:
+The **Shapes** tab in the left panel lists the shapes you can use. Click one to add it in the middle of what the drawing area shows, or drag it onto the drawing to add it there.
 
 - **Basic** comes first: `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path` and `text`, built into Zyxd.
 - Then the libraries in the library folder from the settings, as closed folders that follow their names: `cloud.aws` is **cloud** > **aws**. Libraries next to a drawing are not listed; an `import` still finds them.
@@ -33,6 +33,14 @@ The **Shapes** tab in the left panel lists the shapes you can use:
 - A library with problems gets a red **!**: hover it to read the first problem, and open the library file to fix it. Its shapes that work are still drawn.
 - The list is read once, the first time a Shapes tab is shown. A library saved later shows after **Refresh**, at the top of the tab. Drawings always use each library as it is now; only this list is kept.
 - **Get libraries** opens the page of ready-made libraries in your browser, which says how to download one and where to put it. ZyxDraw never downloads anything itself.
+
+Adding a shape is one small change to the text, so one `Ctrl+Z` takes it back:
+
+- the shape's line, at the end of the drawing, or of the active layer (the layer of the selected shape). Its name is free: `say1`, `say2`, ...;
+- for a library's shape, an `import` line after the last import, unless the drawing already imports it (by name, or with `import *`). If the name already means something else in the drawing, it is imported under another name: `import say as say_speech from shapes.speech`;
+- values the shape needs (parameters without a default) come from its first line in the library's `preview()`, or else are its parameter's name, ready to change.
+
+The new shape is selected: its line shows in the text area, and its Attributes in the bottom panel when that is open. On phones, a click closes the left panel so you see the shape.
 
 Which folders you opened is remembered, for every drawing.
 
