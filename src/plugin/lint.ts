@@ -1,5 +1,5 @@
 /**
- * The problems of a drawing as CodeMirror underlines in the left panel. Plain code with no
+ * The problems of a drawing as CodeMirror underlines in the text area. Plain code with no
  * Obsidian imports, so a test can check it.
  */
 import type { Diagnostic as CmDiagnostic } from "@codemirror/lint";

@@ -1,26 +1,40 @@
 # Using ZyxDraw in Obsidian
 
-To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.github.io/zyxd/). It has the left panel, the drawing area, the Attributes and the Layers and Help; libraries, drawings in notes, export to your vault and the settings are in the plugin.
+To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.github.io/zyxd/). It has the text area, the drawing area, the Attributes and the Layers and Help; the Shapes tab, libraries, drawings in notes, export to your vault and the settings are in the plugin.
 
 ## Getting started
 
 - **New drawing:** right-click a folder in the file explorer and choose **New ZyxDraw drawing**, or use the ribbon icon or the command **ZyxDraw: New drawing**. It asks for the name, then creates and opens the `.zyxd` file.
 - **New library:** right-click a folder and choose **New ZyxDraw library**, or use the command **ZyxDraw: New library** (it creates the file in the library folder from the settings). A dot in the name makes a folder: `cloud.aws` creates `cloud/aws.zyxdl`. The new library has one example shape and says how to import it.
-- **Panels:** a drawing opens in panels. Drag the line between two panels to resize them; double-click it to reset.
-  - **Left panel:** the text.
+- **Panels:** a drawing opens with the text and the drawing in the middle, and panels around them. Drag the line between two areas to resize them; double-click it to reset.
+  - **Text area:** the text.
   - **Drawing area:** the drawing and its toolbar.
+  - **Left panel**, left of the text: the **Shapes** tab (see [The Shapes tab](#the-shapes-tab)). The **Shapes** button in the view header, or the command **ZyxDraw: Toggle left panel (Shapes)**, shows or hides it. It starts closed; ZyxDraw remembers whether you left it open. On phones it opens over the drawing.
   - **Bottom panel**, under the drawing area: the **Attributes** of the selected shape. The **Attributes** button in the view header shows or hides it.
   - **Right panel**: two tabs, **Layers** and **Help**. The **Layers and help** button in the view header shows or hides it, and the tab you were on is remembered.
     - **Help** shows short help for the tool in use: what it is for, and what each click, drag and key does. It follows the tool you pick, but it never opens by itself: click the **Help** tab when you want it.
 - **Three views:** buttons in the view header, or the `ZyxDraw: Show ...` commands.
-  - Text and drawing side by side (left panel and drawing area)
-  - Text only (left panel)
+  - Text and drawing side by side (text area and drawing area)
+  - Text only (text area)
   - Drawing only (drawing area)
 - **Go to definition:** `Ctrl` + click (`Cmd` on Mac) on a name in the text: a custom shape (opens its library in a new tab), a library name in an import, an imported or exported name, a shape in `right-of=`, `from=`, ..., a style, a clip or a gradient. Hold `Ctrl` to see what is clickable. Also the command **ZyxDraw: Go to definition** (for the name at the cursor).
 - **Hide shapes while you work:** click the eye next to a shape's line number in the text to hide it (it writes `display=none`); click again to show it. The lines of a hidden shape are faded. Hidden shapes keep their place, so shapes and lines attached to them do not move. See [Hiding shapes](language.md#hiding-shapes).
 - **Comment lines:** `Ctrl+/` (`Cmd+/` on Mac) comments or uncomments the selected lines in the text.
 - **Problems:** mistakes are underlined in the text and listed under the drawing; click one in the list to go to its line. Hover an underline to read it. When a name is misspelled, the message says which one you probably meant, and a **Use `name`** button writes it for you (one `Ctrl+Z` takes it back). **Hints** are faint, never red: likely layout mistakes that still draw, such as a text spilling out of its box, a shape outside the canvas, or a line running through a shape. Drawings shown in notes list only real problems, not hints. See [Problems](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#problems).
 - **In notes:** a fenced code block with the language `zyxd`, or an embed `![[diagram.zyxd]]`, shows the drawing.
+
+## The Shapes tab
+
+The **Shapes** tab in the left panel lists the shapes you can use:
+
+- **Basic** comes first: `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path` and `text`, built into Zyxd.
+- Then the libraries in the library folder from the settings, as closed folders that follow their names: `cloud.aws` is **cloud** > **aws**. Libraries next to a drawing are not listed; an `import` still finds them.
+- Open a library to see a small drawing of each shape it exports. A shape is drawn from its first line in the library's `preview()`, or with its default values. Hover a shape for its name and its hint; a library can group its shapes under headings. Library authors set these with `##` comments: see [Doc comments](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#doc-comments).
+- A library with problems gets a red **!**: hover it to read the first problem, and open the library file to fix it. Its shapes that work are still drawn.
+- The list is read once, the first time a Shapes tab is shown. A library saved later shows after **Refresh**, at the top of the tab. Drawings always use each library as it is now; only this list is kept.
+- **Get libraries** opens the page of ready-made libraries in your browser, which says how to download one and where to put it. ZyxDraw never downloads anything itself.
+
+Which folders you opened is remembered, for every drawing.
 
 ## Editing in the drawing area
 
@@ -97,6 +111,7 @@ ZyxDraw never lists all the files in your vault. It reads:
 
 - the drawing or library you open, and the drawings shown in your notes;
 - the libraries a drawing imports, looked up by name in the drawing's folder and in the library folder from the settings;
+- for the **Shapes** tab, the libraries in the library folder and its subfolders: that folder only, the first time a Shapes tab is shown and when you click **Refresh**;
 - when you create a drawing or library, only the folder it goes into, to check that the name is free.
 
 ## Settings

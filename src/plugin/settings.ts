@@ -17,7 +17,7 @@ export interface ZyxSettings {
   wrapText: boolean;
   /** Eye icons in the text editor that hide and show shapes (`display=none`). */
   showLayerToggles: boolean;
-  /** Width of the left panel (text) in side by side mode, as a fraction of the view (drag to change). Key kept for saved settings. */
+  /** Width of the text area in side by side mode, as a fraction of the middle (text and drawing; drag to change). Key kept for saved settings. */
   sourceWidth: number;
   /** Layers view in the right panel (issue #11): last choice, used for newly opened drawings. */
   showLayers: boolean;
@@ -25,6 +25,14 @@ export interface ZyxSettings {
   rightPanelWidth: number;
   /** The right panel's tab you were on (issue #42), used for newly opened drawings. */
   rightPanelTab: RightPanelTab;
+  /** Left panel (#74), with the Shapes tab: last choice, used for newly opened drawings. Closed for new users. */
+  showLeftPanel: boolean;
+  /** Width of the left panel, as a fraction of the view (drag to change). */
+  leftPanelWidth: number;
+  /** The left panel's tab you were on. */
+  leftPanelTab: LeftPanelTab;
+  /** Folders and libraries open in the Shapes tab (`@basic` is Basic), shared by all drawings. */
+  shapesOpen: string[];
   /** Height of the bottom panel, as a fraction of the drawing area's column (drag to change). Key kept for saved settings. */
   propertiesHeight: number;
   /** Grid lines over the drawing view. */
@@ -42,6 +50,10 @@ export type { Guide } from "@zoeynyxx/zyxd/editor";
 export const RIGHT_PANEL_TABS = ["layers", "help"] as const;
 export type RightPanelTab = (typeof RIGHT_PANEL_TABS)[number];
 
+/** Tabs of the left panel, left to right (#74). More tabs come later. */
+export const LEFT_PANEL_TABS = ["shapes"] as const;
+export type LeftPanelTab = (typeof LEFT_PANEL_TABS)[number];
+
 export const DEFAULT_SETTINGS: ZyxSettings = {
   defaultUnit: "percent",
   defaultMode: "split",
@@ -53,6 +65,10 @@ export const DEFAULT_SETTINGS: ZyxSettings = {
   showLayers: true,
   rightPanelWidth: 0.2,
   rightPanelTab: "layers",
+  showLeftPanel: false,
+  leftPanelWidth: 0.2,
+  leftPanelTab: "shapes",
+  shapesOpen: ["@basic"],
   showGrid: false,
   showCoordinates: true,
   pngScale: 2,
@@ -130,7 +146,7 @@ export class ZyxSettingTab extends PluginSettingTab {
       },
       {
         name: "Library folder",
-        desc: "Folder for libraries (.zyxdl files) that many drawings share. An import looks next to the drawing first, then here. Leave empty to look only next to the drawing.",
+        desc: "Folder for libraries (.zyxdl files) that many drawings share. An import looks next to the drawing first, then here. The Shapes tab lists the libraries in this folder. Leave empty to look only next to the drawing.",
         aliases: ["import", "zyxdl", "shapes"],
         control: { type: "folder", key: "libraryFolder", placeholder: DEFAULT_SETTINGS.libraryFolder },
       },
@@ -182,7 +198,10 @@ export class ZyxSettingTab extends PluginSettingTab {
     await this.plugin.saveSettings();
     if (key === "wrapText") this.plugin.applyWrap();
     if (key === "showLayerToggles") this.plugin.applyLayerToggles();
-    if (key === "libraryFolder") this.plugin.refreshDrawings();
+    if (key === "libraryFolder") {
+      this.plugin.refreshDrawings();
+      void this.plugin.refreshShapeLibraries();
+    }
   }
 
   /** Obsidian before 1.13: draws the same definitions. Not called when `getSettingDefinitions()` is used. */

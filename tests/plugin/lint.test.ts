@@ -1,4 +1,4 @@
-// Underlines in the left panel (#69): "did you mean" fixes in one click, and layout hints.
+// Underlines in the text area (#69): "did you mean" fixes in one click, and layout hints.
 import { EditorState, type TransactionSpec } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { compile } from "@zoeynyxx/zyxd";

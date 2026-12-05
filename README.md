@@ -87,6 +87,7 @@ An AI agent that can run commands can check its own drawing before it answers: `
 | [Drawing paths](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/paths.md) | Lines and shapes with curves and arcs: the pen, the curve tool (click points, get a smooth curve), changing a path by dragging, and what the numbers in `d` mean |
 | [Paths written as steps](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#paths-written-as-steps) | A path written one step per line (`start`, `line`, `curve`, `arc`, `close`) instead of SVG's short `d`, so it reads like what it draws. Right-click a path to switch between the two |
 | [Text editor](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#problems) | Syntax colors, autocomplete, problems underlined with the reason, `Ctrl`+click to go to a definition. A misspelled name gets a **Use `name`** button that fixes it; faint hints point at likely layout mistakes: a text spilling out of its box, a shape outside the canvas, a line through a shape |
+| [Shapes tab](docs/editing.md#the-shapes-tab) | A left panel lists the basic shapes, then the libraries in your library folder, each with a small drawing of every shape. Libraries with problems are marked |
 | [Attributes, Layers and Help](docs/editing.md#getting-started) | The **Attributes** of the selected shape in the bottom panel, and the **Layers** and **Help** tabs in the right panel. **Help** explains the tool in use |
 | [Custom shapes and libraries](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#custom-shapes-and-libraries) | Shapes with parameters, kept in `.zyxdl` library files and shared by many drawings. Get [ready-made libraries](https://github.com/ZoeyNyxx/zyxd-library) |
 | [Gradients](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#gradients), [patterns](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#patterns) and [clipping](https://github.com/ZoeyNyxx/zyxd/blob/main/docs/language.md#clipping) | Smooth color blends, hatching, grids and dots, and cut-out shapes, written as plain SVG |
@@ -100,7 +101,7 @@ An AI agent that can run commands can check its own drawing before it answers: `
 
 1. In Obsidian, open **Settings → Community plugins → Browse**, search for **ZyxDraw**, then install and enable it.
 2. Right-click a folder and choose **New ZyxDraw drawing**, or click the ZyxDraw icon in the ribbon.
-3. Type in the left panel, or draw in the drawing area with the toolbar.
+3. Type in the text area, or draw in the drawing area with the toolbar.
 4. Put `![[your drawing.zyxd]]` in any note to show it there.
 
 To install by hand instead, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/kapilsharma/ZyxDraw/releases) into `.obsidian/plugins/zyxdraw/` in your vault, then enable ZyxDraw.
@@ -116,7 +117,7 @@ To install by hand instead, download `main.js`, `manifest.json` and `styles.css`
 
 ## Privacy
 
-ZyxDraw works offline and sends nothing anywhere. It uses the clipboard only when you copy, cut or paste shapes, or choose **Copy as SVG / PNG** or **Copy problems**. It never lists the files of your vault: it opens the drawings you open, the libraries they import (by name, in their own folder or the library folder), and, when you create a file, looks only in the folder it goes into.
+ZyxDraw works offline and sends nothing anywhere. It uses the clipboard only when you copy, cut or paste shapes, or choose **Copy as SVG / PNG** or **Copy problems**. It never lists the files of your vault: it opens the drawings you open, the libraries they import (by name, in their own folder or the library folder), and, when you create a file, looks only in the folder it goes into. The **Shapes** tab lists the libraries in the library folder, and only that folder.
 
 ## Contributing
 
