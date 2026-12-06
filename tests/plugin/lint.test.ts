@@ -1,7 +1,7 @@
-// Underlines in the left panel (#69): "did you mean" fixes in one click, and layout hints.
+// Underlines in the text area (#69): "did you mean" fixes in one click, layout hints, and help links (#76).
 import { EditorState, type TransactionSpec } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { compile } from "@zoeynyxx/zyxd";
+import { compile, LIBRARY_HELP } from "@zoeynyxx/zyxd";
 import { describe, expect, it } from "vitest";
 import { toUnderlines } from "../../src/plugin/lint";
 
@@ -48,5 +48,25 @@ describe("underlines", () => {
     const src = "canvas(width=200, height=100)\nlost is rect(x=500, y=10, width=20, height=20)";
     const underlines = toUnderlines(compile(src).diagnostics, src, src.length);
     expect(underlines.map((u) => u.severity)).toEqual(["hint"]);
+  });
+});
+
+describe("Library not found (#76)", () => {
+  const drawing = "import say from shapes.speech\ncanvas(width=200, height=100)\n";
+
+  it("gets a button that opens the help page", () => {
+    const opened: string[] = [];
+    const [u] = toUnderlines(compile(drawing, { path: "Notes/d.zyxd", libraryFolder: "Lib" }).diagnostics, drawing, drawing.length, (url) => opened.push(url));
+    expect(u.message).toContain("Zyxd library `shapes.speech` not found");
+    expect(u.actions?.map((a) => a.name)).toEqual([LIBRARY_HELP.text]);
+    u.actions![0].apply(editor(drawing).view, u.from, u.to);
+    expect(opened).toEqual([LIBRARY_HELP.url]);
+  });
+
+  it("says where a library saved without its folder should go", () => {
+    const misplaced = "---\nname: shapes.speech\n---\nexport say\nsay is shape():\n  r is rect(width=10, height=10)\n";
+    const r = compile(drawing, { path: "Notes/d.zyxd", libraryFolder: "Lib", libraries: new Map([["Lib/speech.zyxdl", misplaced]]) });
+    const [u] = toUnderlines(r.diagnostics, drawing, drawing.length);
+    expect(u.message).toContain("`Lib/speech.zyxdl` says it is `shapes.speech`: move it to `Lib/shapes/`");
   });
 });

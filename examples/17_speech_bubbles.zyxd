@@ -1,6 +1,6 @@
 # A three-panel comic using the speech bubbles from the `shapes.speech` library.
-# The library is in the repo's `library/` folder: copy `shapes/speech.zyxdl` into the
-# library folder from the settings (keeping its folder) to use it.
+# Get it from https://github.com/ZoeyNyxx/zyxd-library: save `shapes/speech.zyxdl` in the
+# library folder from the settings, keeping its folder.
 import say, think, whisper, shout, caption from shapes.speech
 
 canvas(width=860, height=360, background=white)

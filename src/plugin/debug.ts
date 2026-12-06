@@ -60,7 +60,7 @@ export async function writeDebugReport(app: App, manifest: PluginManifest, log: 
   line();
 
   const editors: [string, Element[]][] = [
-    ["ZyxDraw editors (.zyxd)", Array.from(doc.querySelectorAll(".zyxdraw-left-panel .cm-content"))],
+    ["ZyxDraw editors (.zyxd)", Array.from(doc.querySelectorAll(".zyxdraw-text-area .cm-content"))],
     ["Markdown editors", Array.from(doc.querySelectorAll(".markdown-source-view .cm-content"))],
   ];
   for (const [title, list] of editors) {

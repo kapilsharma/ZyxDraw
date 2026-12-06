@@ -749,6 +749,170 @@
   box-shadow: inset 0 0 0 2px var(--interactive-accent);
 }
 
+/* ---- Shapes (a host's Shapes tab, ZoeyNyxx/zyxd#17) ---- */
+.zyxdraw-shapes {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: var(--font-ui-small);
+}
+
+.zyxdraw-shapes-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.zyxdraw-shapes-actions:empty {
+  display: none;
+}
+
+.zyxdraw-shapes-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--size-2-1) 0 3.5em;
+}
+
+.zyxdraw-shapes-empty {
+  padding: var(--size-2-2) var(--size-4-2);
+  color: var(--text-muted);
+}
+
+.zyxdraw-shapes-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  width: 100%;
+  height: auto;
+  padding: 2px var(--size-4-1) 2px calc(var(--size-4-1) + var(--zyxdraw-shapes-depth, 0) * 14px);
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-normal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zyxdraw-shapes-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shapes-row.is-basic .zyxdraw-shapes-label {
+  font-weight: var(--font-semibold);
+}
+
+.zyxdraw-shapes-twisty {
+  display: flex;
+  flex: 0 0 auto;
+  width: 14px;
+  color: var(--text-muted);
+}
+
+.zyxdraw-shapes-twisty svg {
+  width: 14px;
+  height: 14px;
+}
+
+.zyxdraw-shapes-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zyxdraw-shapes-problems {
+  flex: 0 0 auto;
+  min-width: 1.4em;
+  border-radius: var(--radius-s);
+  background: var(--text-error);
+  color: var(--background-primary);
+  font-weight: var(--font-semibold);
+  text-align: center;
+}
+
+.zyxdraw-shapes-library {
+  padding-left: calc(var(--zyxdraw-shapes-depth, 0) * 14px);
+}
+
+.zyxdraw-shapes-section {
+  padding: var(--size-2-2) var(--size-4-2) 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.zyxdraw-shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--size-2-2);
+  padding: var(--size-2-2) var(--size-4-2);
+}
+
+.zyxdraw-shape-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-2-1);
+  height: auto;
+  padding: var(--size-2-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  box-shadow: none;
+  color: var(--text-normal);
+  font: inherit;
+  cursor: grab;
+}
+
+.zyxdraw-shape-tile:hover {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shape-tile:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+}
+
+.zyxdraw-shape-icon {
+  display: flex;
+  color: var(--text-muted);
+}
+
+/* The small drawing: on white, as the drawing area shows a drawing, in light and dark. */
+.zyxdraw-shape-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-s);
+  background: white;
+}
+
+.zyxdraw-shape-thumb.is-missing {
+  background: var(--background-modifier-hover);
+}
+
+.zyxdraw-shape-thumb svg {
+  /* The viewBox keeps its proportions inside the box. */
+  width: 100%;
+  height: 100%;
+}
+
+.zyxdraw-shape-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+}
+
 /* ==== src/styles/plugin.css ==== */
 
 /* ZyxDraw's own CSS: the view, panels, splitters, text editor, notes and libraries. Editor colors
@@ -779,58 +943,178 @@
   background-color: var(--interactive-accent-hover);
 }
 
-/* Layers and Attributes buttons, left of the mode group: highlighted while their panel is shown. */
+/* Shapes, Layers and Attributes buttons, left of the mode group: highlighted while their panel is shown. */
 .zyxdraw-attributes-button {
   margin-right: var(--size-2-2);
 }
 
+.zyxdraw-left-button.is-active,
 .zyxdraw-layers-button.is-active,
 .zyxdraw-attributes-button.is-active {
   color: var(--text-on-accent);
   background-color: var(--interactive-accent);
 }
 
+.zyxdraw-left-button.is-active:hover,
 .zyxdraw-layers-button.is-active:hover,
 .zyxdraw-attributes-button.is-active:hover {
   background-color: var(--interactive-accent-hover);
 }
 
 /* ---- view layout and modes ----
- * Panels (issue #8): left panel (text) | center column = drawing area over the bottom panel
- * (Attributes) | right panel (tabs: Layers, issue #11; Help, issue #42). */
+ * Panels: left panel (tabs: Shapes, #74) | text area | center column = drawing area over the
+ * bottom panel (Attributes, issue #8) | right panel (tabs: Layers, issue #11; Help, issue #42).
+ * The text area and the drawing area are the middle. */
 /* More specific than Obsidian's padding on a view's content. */
 .workspace-leaf-content .view-content.zyxdraw-view {
   padding: 0;
 }
 
 .zyxdraw-view {
+  position: relative;
   display: flex;
   height: 100%;
   overflow: hidden;
 }
 
-.zyxdraw-left-panel,
+/* The middle (#74): the text area and the drawing area, between the left and right panels. */
+.zyxdraw-middle {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zyxdraw-text-area,
 .zyxdraw-center {
   flex: 1 1 50%;
   min-width: 0;
 }
 
 .zyxdraw-view.mode-source .zyxdraw-center,
-.zyxdraw-view.mode-drawing .zyxdraw-left-panel {
+.zyxdraw-view.mode-drawing .zyxdraw-text-area {
   display: none;
 }
 
-.zyxdraw-left-panel {
+.zyxdraw-text-area {
   overflow: auto;
 }
 
-/* The left panel width is set from the drag handle (--zyxdraw-left-panel-width); alone, it fills the view. */
-.zyxdraw-view .zyxdraw-left-panel {
-  flex: 0 0 var(--zyxdraw-left-panel-width, 50%);
+/* The text area width is set from the drag handle (--zyxdraw-text-area-width), as a share of the
+   middle; alone, it fills the middle. */
+.zyxdraw-view .zyxdraw-text-area {
+  flex: 0 0 var(--zyxdraw-text-area-width, 50%);
 }
 
-.zyxdraw-view.mode-source .zyxdraw-left-panel {
+.zyxdraw-view.mode-source .zyxdraw-text-area {
   flex: 1 1 0;
+}
+
+/* Left panel (#74): tabs (Shapes); width set from its drag handle (--zyxdraw-left-panel-width).
+   Closed for new users. On phones it opens over the drawing instead of taking room beside it. */
+.zyxdraw-left-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--zyxdraw-left-panel-width, 20%);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.zyxdraw-left-panel.is-hidden,
+.zyxdraw-shapes.is-hidden {
+  display: none;
+}
+
+body.is-phone .zyxdraw-left-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  width: min(85%, 340px);
+  border-right: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-l);
+}
+
+body.is-phone .zyxdraw-splitter.is-left {
+  display: none;
+}
+
+/* Floating panels (#77): over the drawing area, at their own side, below its toolbar
+   (--zyxdraw-floats-top) so the toolbar stays usable. They keep the size set while fixed; their
+   drag handles are hidden. The layer itself lets clicks through to the drawing. */
+.zyxdraw-floats {
+  position: absolute;
+  top: var(--zyxdraw-floats-top, 0);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.zyxdraw-floats > .is-floating {
+  position: absolute;
+  pointer-events: auto;
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-l);
+}
+
+.zyxdraw-floats > .zyxdraw-left-panel.is-floating,
+.zyxdraw-floats > .zyxdraw-right-panel.is-floating {
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  min-width: 180px;
+  max-width: 90%;
+}
+
+.zyxdraw-floats > .zyxdraw-left-panel.is-floating {
+  left: 0;
+  width: var(--zyxdraw-left-panel-width, 20%);
+}
+
+.zyxdraw-floats > .zyxdraw-right-panel.is-floating {
+  right: 0;
+  width: var(--zyxdraw-right-panel-width, 20%);
+}
+
+.zyxdraw-floats > .zyxdraw-bottom-panel.is-floating {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  max-height: 90%;
+}
+
+.zyxdraw-view.is-left-floating .zyxdraw-splitter.is-left,
+.zyxdraw-view.is-right-floating .zyxdraw-splitter.is-right,
+.zyxdraw-view.is-bottom-floating .zyxdraw-splitter.is-bottom {
+  display: none;
+}
+
+/* Refresh and Get libraries, at the top of the Shapes tab. */
+.zyxdraw-shapes-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.zyxdraw-shapes-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  height: auto;
+  padding: var(--size-2-1) var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+
+.zyxdraw-shapes-action-icon {
+  display: inline-flex;
+}
+
+.zyxdraw-shapes-action-icon svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 /* Right panel: width set from its drag handle (--zyxdraw-right-panel-width). */
@@ -847,7 +1131,8 @@
   display: none;
 }
 
-/* Right panel tabs (issue #42): one view shown at a time. */
+/* Left and right panel tabs (issues #74, #42): one view shown at a time. */
+.zyxdraw-left-tabs,
 .zyxdraw-right-tabs {
   display: flex;
   flex: 0 0 auto;
@@ -856,6 +1141,7 @@
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
+.zyxdraw-left-tab,
 .zyxdraw-right-tab {
   padding: var(--size-2-1) var(--size-4-2);
   border: none;
@@ -868,11 +1154,13 @@
   cursor: pointer;
 }
 
+.zyxdraw-left-tab:hover,
 .zyxdraw-right-tab:hover {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }
 
+.zyxdraw-left-tab.is-active,
 .zyxdraw-right-tab.is-active {
   color: var(--text-normal);
   font-weight: var(--font-semibold);
@@ -887,14 +1175,14 @@
 /* Wrapping long lines (command "Toggle text wrapping"), enforced here as well in case a theme
    or Obsidian's own editor styles keep `white-space: pre`. Specific enough to win without
    `!important`. */
-.zyxdraw-view.is-wrapping .zyxdraw-left-panel .cm-editor .cm-content {
+.zyxdraw-view.is-wrapping .zyxdraw-text-area .cm-editor .cm-content {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   width: auto;
   flex-shrink: 1;
 }
 
-.zyxdraw-view:not(.is-wrapping) .zyxdraw-left-panel .cm-editor .cm-content {
+.zyxdraw-view:not(.is-wrapping) .zyxdraw-text-area .cm-editor .cm-content {
   white-space: pre;
 }
 
@@ -942,7 +1230,7 @@
 }
 
 .zyxdraw-splitter.is-hidden,
-.zyxdraw-view:not(.mode-split) .zyxdraw-splitter.is-vertical:not(.is-right) {
+.zyxdraw-view:not(.mode-split) .zyxdraw-splitter.is-vertical:not(.is-right):not(.is-left) {
   display: none;
 }
 
@@ -961,7 +1249,7 @@ body.zyxdraw-resizing-y * {
   user-select: none;
 }
 
-.zyxdraw-left-panel .cm-editor {
+.zyxdraw-text-area .cm-editor {
   height: 100%;
   font-family: var(--font-monospace);
   font-size: var(--font-text-size);
@@ -969,21 +1257,21 @@ body.zyxdraw-resizing-y * {
   background: var(--background-primary);
 }
 
-.zyxdraw-left-panel .cm-editor.cm-focused {
+.zyxdraw-text-area .cm-editor.cm-focused {
   outline: none;
 }
 
 /* Cursor and selection in theme colors (CodeMirror's defaults are black, invisible on dark themes). */
-.zyxdraw-left-panel .cm-content {
+.zyxdraw-text-area .cm-content {
   caret-color: var(--caret-color, var(--text-normal));
 }
 
-.zyxdraw-left-panel .cm-cursor,
-.zyxdraw-left-panel .cm-dropCursor {
+.zyxdraw-text-area .cm-cursor,
+.zyxdraw-text-area .cm-dropCursor {
   border-left: 2px solid var(--caret-color, var(--text-normal));
 }
 
-.zyxdraw-left-panel .cm-editor.cm-focused .cm-cursorLayer {
+.zyxdraw-text-area .cm-editor.cm-focused .cm-cursorLayer {
   visibility: visible;
 }
 
@@ -992,8 +1280,8 @@ body.zyxdraw-resizing-y * {
  * `.cm-focused > .cm-scroller > .cm-selectionLayer ...` (a near-white lavender); these selectors
  * are more specific. The native selection is hidden by CodeMirror (drawSelection).
  */
-.zyxdraw-view .zyxdraw-left-panel .cm-editor .cm-selectionLayer .cm-selectionBackground,
-.zyxdraw-view .zyxdraw-left-panel .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+.zyxdraw-view .zyxdraw-text-area .cm-editor .cm-selectionLayer .cm-selectionBackground,
+.zyxdraw-view .zyxdraw-text-area .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
   background: var(--text-selection, rgba(127, 127, 255, 0.3));
 }
 
@@ -1015,35 +1303,35 @@ body.zyxdraw-resizing-y * {
 .zyxdraw-tok-operator { --zyxdraw-tok: var(--code-operator, #abb2bf); }
 .zyxdraw-tok-variable { --zyxdraw-tok: var(--code-normal, var(--text-normal)); }
 
-.zyxdraw-view .zyxdraw-left-panel .cm-content .cm-line [class*="zyxdraw-tok-"],
-.zyxdraw-view .zyxdraw-left-panel .cm-content .cm-line [class*="zyxdraw-tok-"] *,
+.zyxdraw-view .zyxdraw-text-area .cm-content .cm-line [class*="zyxdraw-tok-"],
+.zyxdraw-view .zyxdraw-text-area .cm-content .cm-line [class*="zyxdraw-tok-"] *,
 .markdown-source-view.mod-cm6 .cm-content .cm-line [class*="zyxdraw-tok-"],
 .markdown-source-view.mod-cm6 .cm-content .cm-line [class*="zyxdraw-tok-"] * {
   color: var(--zyxdraw-tok);
 }
 
 /* Ctrl/Cmd held over a name: it is a link to its definition. */
-.zyxdraw-view .zyxdraw-left-panel .cm-content .zyxdraw-link,
-.zyxdraw-view .zyxdraw-left-panel .cm-content .zyxdraw-link * {
+.zyxdraw-view .zyxdraw-text-area .cm-content .zyxdraw-link,
+.zyxdraw-view .zyxdraw-text-area .cm-content .zyxdraw-link * {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
-.zyxdraw-left-panel .cm-gutters {
+.zyxdraw-text-area .cm-gutters {
   background: var(--background-secondary);
   color: var(--text-faint);
   border-right: 1px solid var(--background-modifier-border);
 }
 
 /* ---- layer toggles: an eye next to each shape's line number (display=none) ---- */
-.zyxdraw-left-panel .zyxdraw-layer-gutter .cm-gutterElement {
+.zyxdraw-text-area .zyxdraw-layer-gutter .cm-gutterElement {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.zyxdraw-left-panel .zyxdraw-eye {
+.zyxdraw-text-area .zyxdraw-eye {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1054,31 +1342,31 @@ body.zyxdraw-resizing-y * {
   opacity: 0.5;
 }
 
-.zyxdraw-left-panel .zyxdraw-eye svg {
+.zyxdraw-text-area .zyxdraw-eye svg {
   width: 14px;
   height: 14px;
 }
 
-.zyxdraw-left-panel .zyxdraw-eye:hover {
+.zyxdraw-text-area .zyxdraw-eye:hover {
   color: var(--text-normal);
   opacity: 1;
 }
 
-.zyxdraw-left-panel .zyxdraw-eye.is-hidden-layer {
+.zyxdraw-text-area .zyxdraw-eye.is-hidden-layer {
   color: var(--text-accent);
   opacity: 1;
 }
 
-.zyxdraw-left-panel .zyxdraw-eye.is-hidden-by-group {
+.zyxdraw-text-area .zyxdraw-eye.is-hidden-by-group {
   opacity: 0.25;
 }
 
 /* Lines of a hidden shape (and its children) are faded. */
-.zyxdraw-left-panel .zyxdraw-hidden-line {
+.zyxdraw-text-area .zyxdraw-hidden-line {
   opacity: 0.45;
 }
 
-.zyxdraw-left-panel .cm-activeLine {
+.zyxdraw-text-area .cm-activeLine {
   background: var(--background-modifier-hover);
 }
 

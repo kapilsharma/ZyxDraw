@@ -1,14 +1,15 @@
 import { Notice, Plugin, TFile, TFolder, addIcon } from "obsidian";
 import { ErrorLog, writeDebugReport } from "./debug";
 import { registerEmbeds } from "./embed";
-import { createCanvasMeasurer, mountSvg, zyxCodeBlockHighlighting } from "@zoeynyxx/zyxd/editor";
+import { createCanvasMeasurer, mountSvg, zyxCodeBlockHighlighting, type ShapesLibrary } from "@zoeynyxx/zyxd/editor";
 import { runExport, type ExportKind } from "./export";
 import { compileInVault } from "./host";
+import { libraryFiles, readLibraries } from "./library-folder";
 import { renderProblems } from "./problems";
 import { LOGO_ICON, logoIconContent } from "./logo";
 import { libraryTemplate } from "./library-template";
 import { DRAWING, LIBRARY, NewDrawingModal } from "./new-drawing";
-import { DEFAULT_SETTINGS, ZyxSettingTab, type Guide, type ViewMode, type ZyxSettings } from "./settings";
+import { DEFAULT_SETTINGS, PANELS, PANEL_NAME, ZyxSettingTab, type Guide, type Panel, type ViewMode, type ZyxSettings } from "./settings";
 import { VIEW_TYPE_ZYX, ZyxView } from "./zyx-view";
 
 const EXTENSION = "zyxd";
@@ -38,6 +39,8 @@ export default class ZyxDrawPlugin extends Plugin {
   readonly errors = new ErrorLog();
   /** Mouse coordinates over a drawing (desktop only: mobile has no status bar). */
   private coordinatesEl: HTMLElement | null = null;
+  /** The library folder's libraries for the Shapes tab (#74): read on first use, kept until Refresh. */
+  private libraries: Promise<ShapesLibrary[]> | null = null;
 
   override async onload(): Promise<void> {
     await this.loadSettings();
@@ -108,6 +111,29 @@ export default class ZyxDrawPlugin extends Plugin {
         return true;
       },
     });
+
+    // Each panel: shown or hidden (#74, #77), fixed or floating (#77).
+    for (const panel of PANELS) {
+      this.addCommand({
+        id: `toggle-${panel}-panel`,
+        name: `Toggle ${PANEL_NAME[panel].charAt(0).toLowerCase()}${PANEL_NAME[panel].slice(1)}`,
+        checkCallback: (checking) => {
+          const view = this.app.workspace.getActiveViewOfType(ZyxView);
+          if (!view) return false;
+          if (!checking) view.togglePanel(panel);
+          return true;
+        },
+      });
+      this.addCommand({
+        id: `float-${panel}-panel`,
+        name: `Float or fix the ${PANEL_NAME[panel].charAt(0).toLowerCase()}${PANEL_NAME[panel].slice(1)}`,
+        callback: () => {
+          const floating = !this.settings.floatingPanels.includes(panel);
+          this.setPanelFloating(panel, floating);
+          new Notice(`ZyxDraw: ${PANEL_NAME[panel].toLowerCase()} ${floating ? "floats over the drawing" : "sits beside the drawing"}`);
+        },
+      });
+    }
 
     this.addCommand({
       id: "go-to-definition",
@@ -190,6 +216,45 @@ export default class ZyxDrawPlugin extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ZYX)) {
       const view = leaf.view;
       if (view instanceof ZyxView && view.file !== skip) view.refresh();
+    }
+  }
+
+  /**
+   * The libraries in the library folder, for the Shapes tab (#74). Read the first time a Shapes tab
+   * is shown, walking only the library folder, then kept: a library saved later shows after
+   * **Refresh**. Drawings always read their imports fresh; only this list is kept.
+   */
+  shapeLibraries(): Promise<ShapesLibrary[]> {
+    this.libraries ??= this.readLibraryFolder();
+    return this.libraries;
+  }
+
+  /** **Refresh** in the Shapes tab, or a new library folder: reads the folder again. */
+  async refreshShapeLibraries(): Promise<void> {
+    this.libraries = this.readLibraryFolder();
+    await this.libraries;
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ZYX)) {
+      if (leaf.view instanceof ZyxView) leaf.view.shapeLibrariesChanged();
+    }
+  }
+
+  private async readLibraryFolder(): Promise<ShapesLibrary[]> {
+    const path = this.settings.libraryFolder;
+    const folder = path ? this.app.vault.getAbstractFileByPath(path) : null;
+    if (!(folder instanceof TFolder)) return [];
+    return readLibraries(libraryFiles(folder), async (p) => {
+      const file = this.app.vault.getAbstractFileByPath(p);
+      return file instanceof TFile ? this.app.vault.cachedRead(file) : null;
+    });
+  }
+
+  /** A panel floats over the drawing area, or sits beside the middle (#77), in every open drawing. */
+  setPanelFloating(panel: Panel, floating: boolean): void {
+    const rest = this.settings.floatingPanels.filter((p) => p !== panel);
+    this.settings.floatingPanels = floating ? [...rest, panel] : rest;
+    void this.saveSettings();
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ZYX)) {
+      if (leaf.view instanceof ZyxView) leaf.view.applyFloating();
     }
   }
 

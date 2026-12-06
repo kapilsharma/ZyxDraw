@@ -1,4 +1,4 @@
-import { Notice, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
+import { Menu, Notice, Platform, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, drawSelection, hoverTooltip, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, toggleComment, undo } from "@codemirror/commands";
@@ -6,6 +6,7 @@ import { linter, lintGutter, type Diagnostic as CmDiagnostic } from "@codemirror
 import {
   Diagnostics,
   importCandidates,
+  LIBRARY_HELP,
   parse,
   type CompileResult,
   type Scene,
@@ -35,17 +36,18 @@ import { definitionAtCursor, definitionLinks } from "./navigate";
 import { layerToggles, layerTracking, setLayers } from "./layers";
 import { LOGO_ICON } from "./logo";
 import { ConfirmModal } from "./confirm";
-import { DEFAULT_SETTINGS, RIGHT_PANEL_TABS, type RightPanelTab } from "./settings";
+import { DEFAULT_SETTINGS, LEFT_PANEL_TABS, PANELS, RIGHT_PANEL_TABS, type LeftPanelTab, type Panel, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { toUnderlines } from "./lint";
 import { compileInVault } from "./host";
 import { copyProblems, renderProblems } from "./problems";
-import { AttributesForm, DrawingEditor, HelpView, LayersView, createCanvasMeasurer, zyxLanguageSupport } from "@zoeynyxx/zyxd/editor";
+import { AttributesForm, DrawingEditor, HelpView, LayersView, ShapesView, createCanvasMeasurer, zyxLanguageSupport, type ShapeRef, type ShapesLibrary } from "@zoeynyxx/zyxd/editor";
 import { obsidianUi } from "./ui";
 import type ZyxDrawPlugin from "./main";
 import type { ViewMode } from "./settings";
 
 export const VIEW_TYPE_ZYX = "zyxdraw-view";
+
 
 /**
  * Cursor and selection colors from the Obsidian theme. Set as a CodeMirror theme because
@@ -81,6 +83,19 @@ export class ZyxView extends TextFileView {
   private bottomPanel: HTMLElement | null = null;
   private attributesButton: HTMLElement | null = null;
   private bottomSplitter: HTMLElement | null = null;
+  /** Over the drawing area, under its toolbar: the panels set to float (#77). */
+  private floats: HTMLElement | null = null;
+  private center: HTMLElement | null = null;
+  /** Left of the text area, with tabs: Shapes (#74). */
+  private leftPanel: HTMLElement | null = null;
+  private leftSplitter: HTMLElement | null = null;
+  private shapesView: ShapesView | null = null;
+  /** The libraries the Shapes list was given: the plugin's list, read once and kept until Refresh. */
+  private shapesFrom: Promise<ShapesLibrary[]> | null = null;
+  private leftTab: LeftPanelTab;
+  private readonly leftTabButtons = new Map<LeftPanelTab, HTMLElement>();
+  private leftButton: HTMLElement | null = null;
+  private leftVisible: boolean;
   /** Right of the drawing area, with tabs: Layers (issue #11) and Help (issue #42). */
   private rightPanel: HTMLElement | null = null;
   private rightSplitter: HTMLElement | null = null;
@@ -112,6 +127,8 @@ export class ZyxView extends TextFileView {
   private readonly galleryHidden = new Set<string>();
   /** Library: the width the gallery's columns were fitted to. */
   private galleryWidth = 0;
+  /** A shape just added (#75), selected before its line is compiled: its line is shown once it is. */
+  private followPending: string | null = null;
   /** The text cursor is selecting a shape: do not move the cursor back to it. */
   private selectingFromText = false;
 
@@ -126,6 +143,8 @@ export class ZyxView extends TextFileView {
     this.bottomPanelVisible = plugin.settings.showProperties;
     this.layersVisible = plugin.settings.showLayers;
     this.rightTab = (RIGHT_PANEL_TABS as readonly string[]).includes(plugin.settings.rightPanelTab) ? plugin.settings.rightPanelTab : "layers";
+    this.leftVisible = plugin.settings.showLeftPanel;
+    this.leftTab = (LEFT_PANEL_TABS as readonly string[]).includes(plugin.settings.leftPanelTab) ? plugin.settings.leftPanelTab : "shapes";
   }
 
   getViewType(): string {
@@ -144,10 +163,23 @@ export class ZyxView extends TextFileView {
     this.measurer = createCanvasMeasurer();
     this.contentEl.empty();
     this.contentEl.addClass("zyxdraw-view");
-    // Panels (issue #8): left panel (text), then a column with the drawing area and the bottom
-    // panel (Attributes) under it, then the right panel (tabs: Layers, issue #11; Help, issue #42).
-    const leftPanel = this.contentEl.createDiv({ cls: "zyxdraw-left-panel" });
-    const center = this.contentEl.createDiv({ cls: "zyxdraw-center" });
+    // The left panel (tabs: Shapes, #74), then the middle: the text area and a column with the
+    // drawing area and the bottom panel (Attributes, issue #8) under it; then the right panel
+    // (tabs: Layers, issue #11; Help, issue #42).
+    this.leftPanel = this.contentEl.createDiv({ cls: "zyxdraw-left-panel" });
+    this.addLeftTabs(this.leftPanel);
+    this.shapesView = new ShapesView(this.leftPanel, {
+      pick: (shape) => this.addShape(shape),
+      openChanged: (open) => {
+        this.plugin.settings.shapesOpen = open;
+        void this.plugin.saveSettings();
+      },
+    }, obsidianUi, { open: this.plugin.settings.shapesOpen, measurer: this.measurer ?? undefined });
+    this.addShapesActions(this.shapesView.actions);
+    // The middle: only the text and the drawing. The text area's width is a share of it.
+    const middle = this.contentEl.createDiv({ cls: "zyxdraw-middle" });
+    const textArea = middle.createDiv({ cls: "zyxdraw-text-area" });
+    const center = middle.createDiv({ cls: "zyxdraw-center" });
     this.drawing = new DrawingEditor(center, {
       current: () => this.current(),
       apply: (edit, source) => this.applyEdit(edit, source),
@@ -166,6 +198,7 @@ export class ZyxView extends TextFileView {
       pointSelected: (path, index) => this.followPoint(path, index),
       activeLayer: () => this.activeLayer,
       toolChanged: (tool) => this.helpView?.setTool(tool),
+      dropShape: (shape, at) => this.addShape(shape, at),
     }, obsidianUi);
     this.bottomPanel = center.createDiv({ cls: "zyxdraw-bottom-panel" });
     this.attributes = new AttributesForm(this.bottomPanel, {
@@ -176,6 +209,13 @@ export class ZyxView extends TextFileView {
       highlightStep: (path, step) => this.drawing?.highlightStep(path, step),
     }, obsidianUi);
     this.problemsEl = center.createDiv({ cls: "zyxdraw-problems" });
+    this.center = center;
+    // Floating panels (#77) lie over the drawing, below the toolbar so it stays usable.
+    this.floats = this.drawing.el.createDiv({ cls: "zyxdraw-floats" });
+    const toolbar = this.drawing.el.querySelector<HTMLElement>(".zyxdraw-toolbar");
+    if (toolbar) {
+      new ResizeObserver(() => this.floats?.setCssProps({ "--zyxdraw-floats-top": `${toolbar.offsetHeight}px` })).observe(toolbar);
+    }
     this.rightPanel = this.contentEl.createDiv({ cls: "zyxdraw-right-panel" });
     this.addRightTabs(this.rightPanel);
     this.layersView = new LayersView(this.rightPanel, {
@@ -194,17 +234,19 @@ export class ZyxView extends TextFileView {
     }, obsidianUi);
     this.helpView = new HelpView(this.rightPanel, obsidianUi);
     this.addDrawingHotkeys();
-    this.addSplitters(leftPanel, center);
+    this.addSplitters(middle, textArea, center);
     const refit = debounce(() => {
       const width = this.drawing?.stageWidth() ?? 0;
       if (this.isLibrary() && width > 0 && Math.abs(width - this.galleryWidth) > 40) this.refresh();
     }, 300, true);
     new ResizeObserver(refit).observe(center);
-    this.editor = new EditorView({ parent: leftPanel, state: this.createState(this.text) });
+    this.editor = new EditorView({ parent: textArea, state: this.createState(this.text) });
     this.addModeButtons();
     this.setMode(this.mode);
     this.setBottomPanelVisible(this.bottomPanelVisible);
     this.setLayersVisible(this.layersVisible);
+    this.setLeftPanelVisible(this.leftVisible);
+    this.applyFloating();
     this.setWrap(this.plugin.settings.wrapText);
     void this.renderPreview();
   }
@@ -220,6 +262,12 @@ export class ZyxView extends TextFileView {
     this.helpView = null;
     this.tabButtons.clear();
     this.rightPanel = null;
+    this.shapesView = null;
+    this.shapesFrom = null;
+    this.leftTabButtons.clear();
+    this.leftPanel = null;
+    this.floats = null;
+    this.center = null;
     this.problemsEl = null;
   }
 
@@ -290,19 +338,43 @@ export class ZyxView extends TextFileView {
 
   // ---- resizable panes --------------------------------------------------------------------
 
-  /** Drag handles: left panel | drawing area (side by side), and drawing area / bottom panel (stacked). */
-  private addSplitters(leftPanel: HTMLElement, center: HTMLElement): void {
+  /**
+   * Drag handles: left panel | text area | drawing area (side by side), drawing area / bottom
+   * panel (stacked), and drawing area | right panel.
+   */
+  private addSplitters(middle: HTMLElement, textArea: HTMLElement, center: HTMLElement): void {
     const s = this.plugin.settings;
     const clamp = (f: number, min: number, max: number) => Math.min(max, Math.max(min, f));
     const save = () => void this.plugin.saveSettings();
 
-    const applySource = () => {
-      leftPanel.setCssProps({ "--zyxdraw-left-panel-width": `${s.sourceWidth * 100}%` });
+    const left = this.leftPanel!;
+    const applyLeft = () => {
+      left.setCssProps({ "--zyxdraw-left-panel-width": `${s.leftPanelWidth * 100}%` });
     };
-    createSplitter(this.contentEl, center, {
+    this.leftSplitter = createSplitter(this.contentEl, middle, {
+      axis: "x",
+      label: "Drag to resize the left panel",
+      container: () => this.contentEl,
+      onMove: (f) => {
+        s.leftPanelWidth = clamp(f, 0.1, 0.5);
+        applyLeft();
+      },
+      onEnd: save,
+      onReset: () => {
+        s.leftPanelWidth = DEFAULT_SETTINGS.leftPanelWidth;
+        applyLeft();
+      },
+    });
+    this.leftSplitter.addClass("is-left");
+    applyLeft();
+
+    const applySource = () => {
+      textArea.setCssProps({ "--zyxdraw-text-area-width": `${s.sourceWidth * 100}%` });
+    };
+    createSplitter(middle, center, {
       axis: "x",
       label: "Drag to resize text and drawing",
-      container: () => this.contentEl,
+      container: () => middle,
       onMove: (f) => {
         s.sourceWidth = clamp(f, 0.15, 0.85);
         applySource();
@@ -333,6 +405,7 @@ export class ZyxView extends TextFileView {
         applyProps();
       },
     });
+    this.bottomSplitter.addClass("is-bottom");
     applyProps();
 
     const right = this.rightPanel!;
@@ -357,6 +430,57 @@ export class ZyxView extends TextFileView {
     applyRight();
   }
 
+  // ---- panels: shown or hidden, fixed or floating (#77) ---------------------------------------
+
+  private panelEl(panel: Panel): HTMLElement | null {
+    return panel === "left" ? this.leftPanel : panel === "right" ? this.rightPanel : this.bottomPanel;
+  }
+
+  /**
+   * Puts each panel where the settings say: beside the middle (fixed), or over the drawing area
+   * (floating). A floating panel keeps its size; its drag handle is hidden.
+   */
+  applyFloating(): void {
+    const floating = this.plugin.settings.floatingPanels;
+    for (const panel of PANELS) {
+      const el = this.panelEl(panel);
+      if (!el || !this.floats) continue;
+      const on = floating.includes(panel);
+      this.contentEl.toggleClass(`is-${panel}-floating`, on);
+      el.toggleClass("is-floating", on);
+      if (on) this.floats.appendChild(el);
+      else if (panel === "left") this.contentEl.insertBefore(el, this.leftSplitter);
+      else if (panel === "right") this.contentEl.appendChild(el);
+      else this.center?.insertBefore(el, this.problemsEl);
+    }
+  }
+
+  private isFloating(panel: Panel): boolean {
+    return this.plugin.settings.floatingPanels.includes(panel);
+  }
+
+  /** The panel's button in the view header, or its command: show or hide it. */
+  togglePanel(panel: Panel): void {
+    const show = panel === "left" ? !this.leftVisible : panel === "right" ? !this.layersVisible : !this.bottomPanelVisible;
+    // The bottom panel, and a floating panel, sit in the drawing area: in text only view, bring the drawing alongside.
+    if (show && this.mode === "source" && (panel === "bottom" || this.isFloating(panel))) this.setMode("split");
+    if (panel === "left") this.setLeftPanelVisible(show);
+    else if (panel === "right") this.setLayersVisible(show);
+    else this.setBottomPanelVisible(show);
+  }
+
+  /** Right-click on a panel's button: fixed or floating. */
+  private panelMenu(button: HTMLElement, panel: Panel): void {
+    button.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const floating = this.isFloating(panel);
+      const menu = new Menu();
+      menu.addItem((i) => i.setTitle("Beside the drawing").setIcon("panel-left").setChecked(!floating).onClick(() => this.plugin.setPanelFloating(panel, false)));
+      menu.addItem((i) => i.setTitle("Over the drawing").setIcon("layers-2").setChecked(floating).onClick(() => this.plugin.setPanelFloating(panel, true)));
+      menu.showAtMouseEvent(e);
+    });
+  }
+
   // ---- bottom panel (Attributes) ----------------------------------------------------------
 
   setBottomPanelVisible(visible: boolean): void {
@@ -368,6 +492,101 @@ export class ZyxView extends TextFileView {
     this.attributesButton?.setAttribute("aria-pressed", String(visible));
     if (this.plugin.settings.showProperties !== visible) {
       this.plugin.settings.showProperties = visible;
+      void this.plugin.saveSettings();
+    }
+    this.app.workspace.requestSaveLayout();
+  }
+
+  // ---- left panel (Shapes, #74) ------------------------------------------------------------
+
+  /** One tab button per view of the left panel, above the views. */
+  private addLeftTabs(panel: HTMLElement): void {
+    const LABEL: Record<LeftPanelTab, string> = { shapes: "Shapes" };
+    const bar = panel.createDiv({ cls: "zyxdraw-left-tabs", attr: { role: "tablist", "aria-label": "Left panel" } });
+    for (const tab of LEFT_PANEL_TABS) {
+      const b = bar.createEl("button", { cls: "zyxdraw-left-tab", text: LABEL[tab], attr: { role: "tab", type: "button" } });
+      b.addEventListener("click", () => this.setLeftTab(tab));
+      this.leftTabButtons.set(tab, b);
+    }
+  }
+
+  /** **Refresh** and **Get libraries**, at the top of the Shapes tab. */
+  private addShapesActions(actions: HTMLElement): void {
+    const button = (icon: string, text: string, title: string, action: () => void) => {
+      const b = actions.createEl("button", { cls: "zyxdraw-shapes-action", attr: { type: "button", title } });
+      obsidianUi.icon(b.createSpan({ cls: "zyxdraw-shapes-action-icon" }), icon);
+      b.createSpan({ text });
+      b.addEventListener("click", action);
+    };
+    button("refresh-cw", "Refresh", "Read the library folder again, for libraries saved since", () => void this.plugin.refreshShapeLibraries());
+    button("external-link", "Get libraries", "How to get ready-made libraries (opens the library repo in your browser)", () => window.open(LIBRARY_HELP.url));
+  }
+
+  setLeftTab(tab: LeftPanelTab): void {
+    this.leftTab = tab;
+    this.showLeftPanel(this.leftVisible);
+    if (this.plugin.settings.leftPanelTab !== tab) {
+      this.plugin.settings.leftPanelTab = tab;
+      void this.plugin.saveSettings();
+    }
+    this.app.workspace.requestSaveLayout();
+  }
+
+  private showLeftPanel(shown: boolean): void {
+    this.leftPanel?.toggleClass("is-hidden", !shown);
+    this.leftSplitter?.toggleClass("is-hidden", !shown);
+    for (const [tab, b] of this.leftTabButtons) {
+      b.toggleClass("is-active", tab === this.leftTab);
+      b.setAttribute("aria-selected", String(tab === this.leftTab));
+    }
+    const shapes = shown && this.leftTab === "shapes";
+    this.shapesView?.el.toggleClass("is-hidden", this.leftTab !== "shapes");
+    this.shapesView?.setShown(shapes);
+    if (shapes) this.loadShapes();
+  }
+
+  /** Gives the Shapes list the plugin's libraries: read on first use, then kept until Refresh. */
+  private loadShapes(): void {
+    const from = this.plugin.shapeLibraries();
+    if (from === this.shapesFrom) return;
+    this.shapesFrom = from;
+    void from.then((libraries) => {
+      if (this.shapesFrom === from) this.shapesView?.setLibraries(libraries);
+    });
+  }
+
+  /**
+   * A shape clicked in the Shapes tab, or dropped on the drawing area at `at` (#75): one text edit
+   * with its `import` line if needed, into the active layer; it is then selected, with its line
+   * shown in the text area and its Attributes in the bottom panel.
+   */
+  private addShape(ref: ShapeRef, at?: { x: number; y: number }): void {
+    if (this.isLibrary()) {
+      new Notice("ZyxDraw: shapes are added to drawings. Open a drawing (.zyxd) to add this one.");
+      return;
+    }
+    if (!this.current()) {
+      new Notice("ZyxDraw: the drawing is still being checked. Try again in a moment.");
+      return;
+    }
+    const shape = this.shapesView?.newShape(ref) ?? { shape: ref.shape, library: ref.library };
+    this.drawing?.addShape(shape, at);
+    // On phones the left panel lies over the drawing: close it to show the new shape.
+    if (!at && Platform.isPhone) this.setLeftPanelVisible(false);
+  }
+
+  /** The plugin read the library folder again (Refresh, or a new library folder). */
+  shapeLibrariesChanged(): void {
+    if (this.leftVisible && this.leftTab === "shapes") this.loadShapes();
+  }
+
+  setLeftPanelVisible(visible: boolean): void {
+    this.leftVisible = visible;
+    this.showLeftPanel(visible);
+    this.leftButton?.toggleClass("is-active", visible);
+    this.leftButton?.setAttribute("aria-pressed", String(visible));
+    if (this.plugin.settings.showLeftPanel !== visible) {
+      this.plugin.settings.showLeftPanel = visible;
       void this.plugin.saveSettings();
     }
     this.app.workspace.requestSaveLayout();
@@ -486,21 +705,25 @@ export class ZyxView extends TextFileView {
     for (const b of buttons) group.appendChild(b);
 
     // Attributes button (shows or hides the bottom panel), just left of the group.
-    const props = this.addAction("sliders-horizontal", "Attributes", () => {
-      const show = !this.bottomPanelVisible;
-      // The bottom panel sits under the drawing area: in "text only" mode, bring the drawing alongside.
-      if (show && this.mode === "source") this.setMode("split");
-      this.setBottomPanelVisible(show);
-    });
+    const props = this.addAction("sliders-horizontal", "Attributes", () => this.togglePanel("bottom"));
     props.addClass("zyxdraw-attributes-button");
+    this.panelMenu(props, "bottom");
     group.parentElement?.insertBefore(props, group);
     this.attributesButton = props;
 
     // Layers and help button (shows or hides the right panel), left of the Attributes button.
-    const layersButton = this.addAction("layers", "Layers and help", () => this.setLayersVisible(!this.layersVisible));
+    const layersButton = this.addAction("layers", "Layers and help", () => this.togglePanel("right"));
     layersButton.addClass("zyxdraw-layers-button");
+    this.panelMenu(layersButton, "right");
     group.parentElement?.insertBefore(layersButton, props);
     this.layersButton = layersButton;
+
+    // Shapes button (shows or hides the left panel, #74), left of the Layers button.
+    const leftButton = this.addAction("blocks", "Shapes", () => this.togglePanel("left"));
+    leftButton.addClass("zyxdraw-left-button");
+    this.panelMenu(leftButton, "left");
+    group.parentElement?.insertBefore(leftButton, layersButton);
+    this.leftButton = leftButton;
   }
 
   setMode(mode: ViewMode): void {
@@ -515,17 +738,20 @@ export class ZyxView extends TextFileView {
   }
 
   override getState(): Record<string, unknown> {
-    return { ...super.getState(), mode: this.mode, properties: this.bottomPanelVisible, layers: this.layersVisible, rightTab: this.rightTab }; // "properties": key kept so saved layouts still load
+    return { ...super.getState(), mode: this.mode, properties: this.bottomPanelVisible, layers: this.layersVisible, rightTab: this.rightTab, left: this.leftVisible, leftTab: this.leftTab }; // "properties": key kept so saved layouts still load
   }
 
   override async setState(state: unknown, result: ViewStateResult): Promise<void> {
-    const s = state as { mode?: unknown; properties?: unknown; layers?: unknown; rightTab?: unknown } | null;
+    const s = state as { mode?: unknown; properties?: unknown; layers?: unknown; rightTab?: unknown; left?: unknown; leftTab?: unknown } | null;
     const mode = s?.mode;
     if (typeof mode === "string" && (MODES as string[]).includes(mode)) this.setMode(mode as ViewMode);
     if (typeof s?.properties === "boolean" && s.properties !== this.bottomPanelVisible) this.setBottomPanelVisible(s.properties);
     if (typeof s?.layers === "boolean" && s.layers !== this.layersVisible) this.setLayersVisible(s.layers);
     const tab = s?.rightTab;
     if (typeof tab === "string" && tab !== this.rightTab && (RIGHT_PANEL_TABS as readonly string[]).includes(tab)) this.setRightTab(tab as RightPanelTab);
+    if (typeof s?.left === "boolean" && s.left !== this.leftVisible) this.setLeftPanelVisible(s.left);
+    const leftTab = s?.leftTab;
+    if (typeof leftTab === "string" && leftTab !== this.leftTab && (LEFT_PANEL_TABS as readonly string[]).includes(leftTab)) this.setLeftTab(leftTab as LeftPanelTab);
     await super.setState(state, result);
   }
 
@@ -628,6 +854,7 @@ export class ZyxView extends TextFileView {
     // A deleted or renamed layer is no longer active.
     if (this.activeLayer && !findShape(result.scene, this.activeLayer)?.layer) this.activeLayer = null;
     this.layersView?.refresh();
+    if (this.followPending && this.drawing?.selection === this.followPending) this.followSelection(this.followPending);
     renderProblems(this.problemsEl, this.file?.name ?? "drawing.zyxd", source, result.diagnostics, (offset) => this.revealOffset(offset));
   }
 
@@ -677,7 +904,7 @@ export class ZyxView extends TextFileView {
   }
 
   /**
-   * Hovering a path's `d` in the left panel shows its steps in plain words (issue #40); hovering
+   * Hovering a path's `d` in the text area shows its steps in plain words (issue #40); hovering
    * a step highlights that part in the drawing area.
    */
   private stepsHover() {
@@ -698,7 +925,7 @@ export class ZyxView extends TextFileView {
   }
 
   /**
-   * The numbered list of a path's steps, for the hover in the left panel. `first`: the number of
+   * The numbered list of a path's steps, for the hover in the text area. `first`: the number of
    * the first step shown; `asSteps`: one step of a path written as steps (issue #41).
    */
   private stepsList(path: string, steps: PathStep[], first: number, asSteps: boolean): HTMLElement {
@@ -720,7 +947,7 @@ export class ZyxView extends TextFileView {
   private async lint(view: EditorView): Promise<CmDiagnostic[]> {
     const source = view.state.doc.toString();
     const result = await this.compile(source);
-    return toUnderlines(result.diagnostics, source, view.state.doc.length);
+    return toUnderlines(result.diagnostics, source, view.state.doc.length, (url) => window.open(url));
   }
 
   /** Applies a drawing edit as one transaction (one undo step). Dropped if the text moved on. */
@@ -827,7 +1054,7 @@ export class ZyxView extends TextFileView {
     else void this.goToDefinition({ range: { start: 0, end: 0 }, target }, hops);
   }
 
-  /** Selects a range in the text, scrolled to the middle, with the left panel (text) visible and focused. */
+  /** Selects a range in the text, scrolled to the middle, with the text area visible and focused. */
   private revealRange(range: SourceRange): void {
     if (this.mode === "drawing") this.setMode("split");
     if (!this.editor) return;
@@ -840,15 +1067,20 @@ export class ZyxView extends TextFileView {
   }
 
   /**
-   * Side by side: a shape selected in the drawing moves the text cursor to its statement and
-   * scrolls it into view. Focus stays in the drawing (keyboard nudging and Delete keep working);
+   * Whenever the text area shows (side by side, or text only after adding from the Shapes tab):
+   * a shape selected moves the text cursor to its statement and scrolls it into view. Focus stays in the drawing (keyboard nudging and Delete keep working);
    * the active line highlight shows where the cursor is.
    */
   private followSelection(path: string): void {
-    if (this.mode !== "split" || !this.editor) return;
+    this.followPending = null;
+    if (this.mode === "drawing" || !this.editor) return;
     const cur = this.current();
     const shape = cur && editableShape(cur.result.scene, path);
-    if (!shape) return;
+    if (!shape) {
+      // Just added (#75): its line isn't compiled yet. Show it once it is.
+      this.followPending = path;
+      return;
+    }
     const stmt = shape.source;
     const at = Math.min(stmt.nameRange?.start ?? stmt.keywordRange.start, this.editor.state.doc.length);
     this.editor.dispatch({
