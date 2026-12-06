@@ -8,7 +8,9 @@ Requirements: Node.js (LTS or newer) and npm.
 
 ```sh
 npm install
-npm test          # unit tests and docs examples (plain Node)
+npm test          # unit tests, then end-to-end tests (below)
+npm run test:unit # unit tests only (plain Node)
+npm run test:e2e  # build, then run the plugin inside a real Obsidian
 npm run lint      # includes the "core must stay pure" rule
 npm run build     # type check + production bundle -> main.js
 npm run dev       # watch mode
@@ -22,6 +24,12 @@ npm run dev
 ```
 
 Or put that path on the first line of a git-ignored file named `.obsidian-plugin-dir` in the repo root. Each build copies `main.js`, `manifest.json` and `styles.css` there. A hot-reload plugin can reload ZyxDraw after each build.
+
+**End-to-end tests** (`tests/e2e/`) use [wdio-obsidian-service](https://github.com/jesse-r-s-hines/wdio-obsidian-service). The first run downloads Obsidian into `.obsidian-cache/` (git-ignored). Each run opens a throwaway copy of `tests/e2e/vaults/basic` with the freshly built plugin and drives it: open a drawing, type in the text area, switch views, toggle panels, export, show problems, draw blocks and embeds in a note, create a drawing. Every spec also fails if ZyxDraw logged an error. Your installed Obsidian and your own vaults are never used. An Obsidian window opens while they run; leave it alone until they finish.
+
+- Run one spec: `npx wdio run ./wdio.conf.mts --spec tests/e2e/specs/drawing.e2e.ts`
+- Other Obsidian versions: set `OBSIDIAN_VERSIONS` (for example `earliest,latest`; `earliest` is `minAppVersion`).
+- CI runs unit tests only.
 
 Layout:
 
