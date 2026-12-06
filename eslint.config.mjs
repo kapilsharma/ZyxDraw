@@ -2,8 +2,8 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
 export default defineConfig([
-  // Build output and the Node build script are not plugin code.
-  globalIgnores(["node_modules", "main.js", "esbuild.config.mjs"]),
+  // Build output, the Node build script and the e2e tests (WebdriverIO, not plugin code) are skipped.
+  globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "tests/e2e", "wdio.conf.mts", ".obsidian-cache"]),
   // The same rules as Obsidian's community plugin review (ESLint, type-checked typescript-eslint, Obsidian rules).
   ...obsidianmd.configs.recommended,
   {
