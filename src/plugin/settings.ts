@@ -33,6 +33,8 @@ export interface ZyxSettings {
   leftPanelTab: LeftPanelTab;
   /** Folders and libraries open in the Shapes tab (`@basic` is Basic), shared by all drawings. */
   shapesOpen: string[];
+  /** Panels that float over the drawing area instead of sitting beside it (#77). The rest are fixed. */
+  floatingPanels: Panel[];
   /** Height of the bottom panel, as a fraction of the drawing area's column (drag to change). Key kept for saved settings. */
   propertiesHeight: number;
   /** Grid lines over the drawing view. */
@@ -49,6 +51,12 @@ export type { Guide } from "@zoeynyxx/zyxd/editor";
 /** Tabs of the right panel, left to right (issue #42). */
 export const RIGHT_PANEL_TABS = ["layers", "help"] as const;
 export type RightPanelTab = (typeof RIGHT_PANEL_TABS)[number];
+
+/** The panels around the middle (#77). Each is fixed (beside the middle) or floating (over the drawing area). */
+export const PANELS = ["left", "right", "bottom"] as const;
+export type Panel = (typeof PANELS)[number];
+/** Names for menus, commands and the settings. */
+export const PANEL_NAME: Record<Panel, string> = { left: "Left panel (Shapes)", right: "Right panel (Layers and help)", bottom: "Bottom panel (Attributes)" };
 
 /** Tabs of the left panel, left to right (#74). More tabs come later. */
 export const LEFT_PANEL_TABS = ["shapes"] as const;
@@ -69,6 +77,7 @@ export const DEFAULT_SETTINGS: ZyxSettings = {
   leftPanelWidth: 0.2,
   leftPanelTab: "shapes",
   shapesOpen: ["@basic"],
+  floatingPanels: [],
   showGrid: false,
   showCoordinates: true,
   pngScale: 2,
@@ -76,7 +85,8 @@ export const DEFAULT_SETTINGS: ZyxSettings = {
   libraryFolder: "ZyxDrawLibrary",
 };
 
-type ControlKey = "defaultMode" | "wrapText" | "showLayerToggles" | "showGrid" | "showCoordinates" | "defaultUnit" | "pngScale" | "pngBackground" | "libraryFolder";
+type PanelKey = "panel-left" | "panel-right" | "panel-bottom";
+type ControlKey = PanelKey | "defaultMode" | "wrapText" | "showLayerToggles" | "showGrid" | "showCoordinates" | "defaultUnit" | "pngScale" | "pngBackground" | "libraryFolder";
 
 /**
  * The settings tab. The settings are listed once, as definitions:
@@ -144,6 +154,12 @@ export class ZyxSettingTab extends PluginSettingTab {
         aliases: ["export"],
         control: { type: "dropdown", key: "pngBackground", options: { transparent: "Transparent", white: "White" } },
       },
+      ...PANELS.map((panel): SettingDefinition<ControlKey> => ({
+        name: PANEL_NAME[panel],
+        desc: `Beside the drawing takes its own room; over the drawing floats over the drawing area, at its side. Also: right-click the panel's button in the view header.`,
+        aliases: ["panel", "float", "floating", "fixed"],
+        control: { type: "dropdown", key: `panel-${panel}`, options: { fixed: "Beside the drawing", floating: "Over the drawing" } },
+      })),
       {
         name: "Library folder",
         desc: "Folder for libraries (.zyxdl files) that many drawings share. An import looks next to the drawing first, then here. The Shapes tab lists the libraries in this folder. Leave empty to look only next to the drawing.",
@@ -159,13 +175,18 @@ export class ZyxSettingTab extends PluginSettingTab {
   }
 
   override getControlValue(key: string): unknown {
-    const value = this.plugin.settings[key as ControlKey];
+    if (key.startsWith("panel-")) return this.plugin.settings.floatingPanels.includes(key.slice(6) as Panel) ? "floating" : "fixed";
+    const value = this.plugin.settings[key as Exclude<ControlKey, PanelKey>];
     // Dropdowns hold strings; the PNG scale is stored as a number.
     return key === "pngScale" ? String(value) : value;
   }
 
   override async setControlValue(key: string, value: unknown): Promise<void> {
     const s = this.plugin.settings;
+    if (key.startsWith("panel-")) {
+      this.plugin.setPanelFloating(key.slice(6) as Panel, value === "floating"); // saves and updates the views
+      return;
+    }
     switch (key as ControlKey) {
       case "defaultMode":
         s.defaultMode = value as ViewMode;

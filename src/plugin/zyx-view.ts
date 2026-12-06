@@ -1,4 +1,4 @@
-import { Notice, Platform, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
+import { Menu, Notice, Platform, Scope, TFile, TextFileView, WorkspaceLeaf, debounce, type Modifier, type ViewStateResult } from "obsidian";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, drawSelection, hoverTooltip, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, toggleComment, undo } from "@codemirror/commands";
@@ -36,7 +36,7 @@ import { definitionAtCursor, definitionLinks } from "./navigate";
 import { layerToggles, layerTracking, setLayers } from "./layers";
 import { LOGO_ICON } from "./logo";
 import { ConfirmModal } from "./confirm";
-import { DEFAULT_SETTINGS, LEFT_PANEL_TABS, RIGHT_PANEL_TABS, type LeftPanelTab, type RightPanelTab } from "./settings";
+import { DEFAULT_SETTINGS, LEFT_PANEL_TABS, PANELS, RIGHT_PANEL_TABS, type LeftPanelTab, type Panel, type RightPanelTab } from "./settings";
 import { createSplitter } from "./splitter";
 import { toUnderlines } from "./lint";
 import { compileInVault } from "./host";
@@ -83,6 +83,9 @@ export class ZyxView extends TextFileView {
   private bottomPanel: HTMLElement | null = null;
   private attributesButton: HTMLElement | null = null;
   private bottomSplitter: HTMLElement | null = null;
+  /** Over the drawing area, under its toolbar: the panels set to float (#77). */
+  private floats: HTMLElement | null = null;
+  private center: HTMLElement | null = null;
   /** Left of the text area, with tabs: Shapes (#74). */
   private leftPanel: HTMLElement | null = null;
   private leftSplitter: HTMLElement | null = null;
@@ -206,6 +209,13 @@ export class ZyxView extends TextFileView {
       highlightStep: (path, step) => this.drawing?.highlightStep(path, step),
     }, obsidianUi);
     this.problemsEl = center.createDiv({ cls: "zyxdraw-problems" });
+    this.center = center;
+    // Floating panels (#77) lie over the drawing, below the toolbar so it stays usable.
+    this.floats = this.drawing.el.createDiv({ cls: "zyxdraw-floats" });
+    const toolbar = this.drawing.el.querySelector<HTMLElement>(".zyxdraw-toolbar");
+    if (toolbar) {
+      new ResizeObserver(() => this.floats?.setCssProps({ "--zyxdraw-floats-top": `${toolbar.offsetHeight}px` })).observe(toolbar);
+    }
     this.rightPanel = this.contentEl.createDiv({ cls: "zyxdraw-right-panel" });
     this.addRightTabs(this.rightPanel);
     this.layersView = new LayersView(this.rightPanel, {
@@ -236,6 +246,7 @@ export class ZyxView extends TextFileView {
     this.setBottomPanelVisible(this.bottomPanelVisible);
     this.setLayersVisible(this.layersVisible);
     this.setLeftPanelVisible(this.leftVisible);
+    this.applyFloating();
     this.setWrap(this.plugin.settings.wrapText);
     void this.renderPreview();
   }
@@ -255,6 +266,8 @@ export class ZyxView extends TextFileView {
     this.shapesFrom = null;
     this.leftTabButtons.clear();
     this.leftPanel = null;
+    this.floats = null;
+    this.center = null;
     this.problemsEl = null;
   }
 
@@ -392,6 +405,7 @@ export class ZyxView extends TextFileView {
         applyProps();
       },
     });
+    this.bottomSplitter.addClass("is-bottom");
     applyProps();
 
     const right = this.rightPanel!;
@@ -414,6 +428,57 @@ export class ZyxView extends TextFileView {
     });
     this.rightSplitter.addClass("is-right");
     applyRight();
+  }
+
+  // ---- panels: shown or hidden, fixed or floating (#77) ---------------------------------------
+
+  private panelEl(panel: Panel): HTMLElement | null {
+    return panel === "left" ? this.leftPanel : panel === "right" ? this.rightPanel : this.bottomPanel;
+  }
+
+  /**
+   * Puts each panel where the settings say: beside the middle (fixed), or over the drawing area
+   * (floating). A floating panel keeps its size; its drag handle is hidden.
+   */
+  applyFloating(): void {
+    const floating = this.plugin.settings.floatingPanels;
+    for (const panel of PANELS) {
+      const el = this.panelEl(panel);
+      if (!el || !this.floats) continue;
+      const on = floating.includes(panel);
+      this.contentEl.toggleClass(`is-${panel}-floating`, on);
+      el.toggleClass("is-floating", on);
+      if (on) this.floats.appendChild(el);
+      else if (panel === "left") this.contentEl.insertBefore(el, this.leftSplitter);
+      else if (panel === "right") this.contentEl.appendChild(el);
+      else this.center?.insertBefore(el, this.problemsEl);
+    }
+  }
+
+  private isFloating(panel: Panel): boolean {
+    return this.plugin.settings.floatingPanels.includes(panel);
+  }
+
+  /** The panel's button in the view header, or its command: show or hide it. */
+  togglePanel(panel: Panel): void {
+    const show = panel === "left" ? !this.leftVisible : panel === "right" ? !this.layersVisible : !this.bottomPanelVisible;
+    // The bottom panel, and a floating panel, sit in the drawing area: in text only view, bring the drawing alongside.
+    if (show && this.mode === "source" && (panel === "bottom" || this.isFloating(panel))) this.setMode("split");
+    if (panel === "left") this.setLeftPanelVisible(show);
+    else if (panel === "right") this.setLayersVisible(show);
+    else this.setBottomPanelVisible(show);
+  }
+
+  /** Right-click on a panel's button: fixed or floating. */
+  private panelMenu(button: HTMLElement, panel: Panel): void {
+    button.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const floating = this.isFloating(panel);
+      const menu = new Menu();
+      menu.addItem((i) => i.setTitle("Beside the drawing").setIcon("panel-left").setChecked(!floating).onClick(() => this.plugin.setPanelFloating(panel, false)));
+      menu.addItem((i) => i.setTitle("Over the drawing").setIcon("layers-2").setChecked(floating).onClick(() => this.plugin.setPanelFloating(panel, true)));
+      menu.showAtMouseEvent(e);
+    });
   }
 
   // ---- bottom panel (Attributes) ----------------------------------------------------------
@@ -525,10 +590,6 @@ export class ZyxView extends TextFileView {
       void this.plugin.saveSettings();
     }
     this.app.workspace.requestSaveLayout();
-  }
-
-  toggleLeftPanel(): void {
-    this.setLeftPanelVisible(!this.leftVisible);
   }
 
   // ---- right panel (Layers and Help) -------------------------------------------------------
@@ -644,25 +705,23 @@ export class ZyxView extends TextFileView {
     for (const b of buttons) group.appendChild(b);
 
     // Attributes button (shows or hides the bottom panel), just left of the group.
-    const props = this.addAction("sliders-horizontal", "Attributes", () => {
-      const show = !this.bottomPanelVisible;
-      // The bottom panel sits under the drawing area: in "text only" mode, bring the drawing alongside.
-      if (show && this.mode === "source") this.setMode("split");
-      this.setBottomPanelVisible(show);
-    });
+    const props = this.addAction("sliders-horizontal", "Attributes", () => this.togglePanel("bottom"));
     props.addClass("zyxdraw-attributes-button");
+    this.panelMenu(props, "bottom");
     group.parentElement?.insertBefore(props, group);
     this.attributesButton = props;
 
     // Layers and help button (shows or hides the right panel), left of the Attributes button.
-    const layersButton = this.addAction("layers", "Layers and help", () => this.setLayersVisible(!this.layersVisible));
+    const layersButton = this.addAction("layers", "Layers and help", () => this.togglePanel("right"));
     layersButton.addClass("zyxdraw-layers-button");
+    this.panelMenu(layersButton, "right");
     group.parentElement?.insertBefore(layersButton, props);
     this.layersButton = layersButton;
 
     // Shapes button (shows or hides the left panel, #74), left of the Layers button.
-    const leftButton = this.addAction("blocks", "Shapes", () => this.toggleLeftPanel());
+    const leftButton = this.addAction("blocks", "Shapes", () => this.togglePanel("left"));
     leftButton.addClass("zyxdraw-left-button");
+    this.panelMenu(leftButton, "left");
     group.parentElement?.insertBefore(leftButton, layersButton);
     this.leftButton = leftButton;
   }

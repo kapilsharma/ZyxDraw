@@ -9,7 +9,7 @@ import { renderProblems } from "./problems";
 import { LOGO_ICON, logoIconContent } from "./logo";
 import { libraryTemplate } from "./library-template";
 import { DRAWING, LIBRARY, NewDrawingModal } from "./new-drawing";
-import { DEFAULT_SETTINGS, ZyxSettingTab, type Guide, type ViewMode, type ZyxSettings } from "./settings";
+import { DEFAULT_SETTINGS, PANELS, PANEL_NAME, ZyxSettingTab, type Guide, type Panel, type ViewMode, type ZyxSettings } from "./settings";
 import { VIEW_TYPE_ZYX, ZyxView } from "./zyx-view";
 
 const EXTENSION = "zyxd";
@@ -112,17 +112,28 @@ export default class ZyxDrawPlugin extends Plugin {
       },
     });
 
-    // The left panel, with the Shapes tab (#74).
-    this.addCommand({
-      id: "toggle-left-panel",
-      name: "Toggle left panel (Shapes)",
-      checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(ZyxView);
-        if (!view) return false;
-        if (!checking) view.toggleLeftPanel();
-        return true;
-      },
-    });
+    // Each panel: shown or hidden (#74, #77), fixed or floating (#77).
+    for (const panel of PANELS) {
+      this.addCommand({
+        id: `toggle-${panel}-panel`,
+        name: `Toggle ${PANEL_NAME[panel].charAt(0).toLowerCase()}${PANEL_NAME[panel].slice(1)}`,
+        checkCallback: (checking) => {
+          const view = this.app.workspace.getActiveViewOfType(ZyxView);
+          if (!view) return false;
+          if (!checking) view.togglePanel(panel);
+          return true;
+        },
+      });
+      this.addCommand({
+        id: `float-${panel}-panel`,
+        name: `Float or fix the ${PANEL_NAME[panel].charAt(0).toLowerCase()}${PANEL_NAME[panel].slice(1)}`,
+        callback: () => {
+          const floating = !this.settings.floatingPanels.includes(panel);
+          this.setPanelFloating(panel, floating);
+          new Notice(`ZyxDraw: ${PANEL_NAME[panel].toLowerCase()} ${floating ? "floats over the drawing" : "sits beside the drawing"}`);
+        },
+      });
+    }
 
     this.addCommand({
       id: "go-to-definition",
@@ -235,6 +246,16 @@ export default class ZyxDrawPlugin extends Plugin {
       const file = this.app.vault.getAbstractFileByPath(p);
       return file instanceof TFile ? this.app.vault.cachedRead(file) : null;
     });
+  }
+
+  /** A panel floats over the drawing area, or sits beside the middle (#77), in every open drawing. */
+  setPanelFloating(panel: Panel, floating: boolean): void {
+    const rest = this.settings.floatingPanels.filter((p) => p !== panel);
+    this.settings.floatingPanels = floating ? [...rest, panel] : rest;
+    void this.saveSettings();
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ZYX)) {
+      if (leaf.view instanceof ZyxView) leaf.view.applyFloating();
+    }
   }
 
   async loadSettings(): Promise<void> {

@@ -13,6 +13,8 @@ To try Zyxd before installing anything, use the [online demo](https://zoeynyxx.g
   - **Bottom panel**, under the drawing area: the **Attributes** of the selected shape. The **Attributes** button in the view header shows or hides it.
   - **Right panel**: two tabs, **Layers** and **Help**. The **Layers and help** button in the view header shows or hides it, and the tab you were on is remembered.
     - **Help** shows short help for the tool in use: what it is for, and what each click, drag and key does. It follows the tool you pick, but it never opens by itself: click the **Help** tab when you want it.
+  - **Fixed or floating:** each of the three panels sits beside the text and the drawing (fixed, the default), or floats over the drawing area at its own side, below the toolbar. Right-click the panel's button in the view header and choose **Beside the drawing** or **Over the drawing**, or use the command **ZyxDraw: Float or fix the ...**, or the settings. A floating panel keeps its size; to resize it, fix it, drag its edge, and float it again. Showing a floating panel in text only view brings the drawing alongside.
+  - Each panel's button, or the commands **ZyxDraw: Toggle left panel (Shapes)**, **Toggle right panel (Layers and help)** and **Toggle bottom panel (Attributes)**, show or hide it. ZyxDraw remembers each panel's choices. With every panel hidden and **Drawing only**, the drawing fills the whole view, for reviewing.
 - **Three views:** buttons in the view header, or the `ZyxDraw: Show ...` commands.
   - Text and drawing side by side (text area and drawing area)
   - Text only (text area)
@@ -130,6 +132,7 @@ ZyxDraw never lists all the files in your vault. It reads:
 - Show grid, and show mouse coordinates (also toolbar buttons and the commands **Toggle grid** / **Toggle mouse coordinates**).
 - Unit for new positions and sizes written by edits in the drawing area (percent or pixels).
 - PNG scale and background.
+- Left, right and bottom panel: beside the drawing (fixed) or over the drawing (floating).
 - Library folder: where libraries shared by many drawings are kept (default `ZyxDrawLibrary`). An import looks next to the drawing first, then here.
 
 In Obsidian 1.13 or later, these settings also show up in the settings search.

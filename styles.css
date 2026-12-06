@@ -1040,6 +1040,59 @@ body.is-phone .zyxdraw-splitter.is-left {
   display: none;
 }
 
+/* Floating panels (#77): over the drawing area, at their own side, below its toolbar
+   (--zyxdraw-floats-top) so the toolbar stays usable. They keep the size set while fixed; their
+   drag handles are hidden. The layer itself lets clicks through to the drawing. */
+.zyxdraw-floats {
+  position: absolute;
+  top: var(--zyxdraw-floats-top, 0);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.zyxdraw-floats > .is-floating {
+  position: absolute;
+  pointer-events: auto;
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-l);
+}
+
+.zyxdraw-floats > .zyxdraw-left-panel.is-floating,
+.zyxdraw-floats > .zyxdraw-right-panel.is-floating {
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  min-width: 180px;
+  max-width: 90%;
+}
+
+.zyxdraw-floats > .zyxdraw-left-panel.is-floating {
+  left: 0;
+  width: var(--zyxdraw-left-panel-width, 20%);
+}
+
+.zyxdraw-floats > .zyxdraw-right-panel.is-floating {
+  right: 0;
+  width: var(--zyxdraw-right-panel-width, 20%);
+}
+
+.zyxdraw-floats > .zyxdraw-bottom-panel.is-floating {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  max-height: 90%;
+}
+
+.zyxdraw-view.is-left-floating .zyxdraw-splitter.is-left,
+.zyxdraw-view.is-right-floating .zyxdraw-splitter.is-right,
+.zyxdraw-view.is-bottom-floating .zyxdraw-splitter.is-bottom {
+  display: none;
+}
+
 /* Refresh and Get libraries, at the top of the Shapes tab. */
 .zyxdraw-shapes-actions {
   justify-content: flex-start;
